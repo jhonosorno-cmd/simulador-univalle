@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador Psicotécnico · Univalle</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f0e8;
+  --ink: #1a1208;
+  --ink2: #3d3420;
+  --muted: #8a7a60;
+  --border: #d4c8b0;
+  --surface: #fffdf7;
+  --surface2: #f0e9d8;
+  --red: #c0392b;
+  --green: #1e6b3a;
+  --blue: #1a3a6b;
+  --amber: #b07d1a;
+  --accent: #2563a8;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'IBM Plex Sans',sans-serif;
+  min-height:100vh;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c8b99a' fill-opacity='0.15'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* PANTALLA INICIO */
+#start-screen {
+  max-width:700px;
+  margin:0 auto;
+  padding:4rem 2rem;
+  text-align:center;
+}
+.crest {
+  width:80px;
+  height:80px;
+  background:var(--blue);
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:0 auto 2rem;
+  font-size:2.2rem;
+}
+#start-screen h1 {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2rem,5vw,3.2rem);
+  font-weight:900;
+  color:var(--blue);
+  line-height:1.1;
+  margin-bottom:0.5rem;
+}
+.tagline {
+  font-size:0.95rem;
+  color:var(--muted);
+  font-weight:300;
+  margin-bottom:2.5rem;
+}
+.info-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1rem;
+  margin:2rem 0;
+}
+.info-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:1.2rem;
+  text-align:center;
+}
+.info-card .num {
+  font-family:'Playfair Display',serif;
+  font-size:2rem;
+  font-weight:700;
+  color:var(--blue);
+}
+.info-card .lbl {
+  font-size:0.78rem;
+  color:var(--muted);
+  margin-top:0.2rem;
+  font-weight:500;
+}
+.mode-cards {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1rem;
+  margin:1.5rem 0;
+  text-align:left;
+}
+.mode-card {
+  background:var(--surface);
+  border:2px solid var(--border);
+  border-radius:12px;
+  padding:1.2rem;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+.mode-card:hover,.mode-card.active {
+  border-color:var(--blue);
+  background:#eef3fb;
+}
+.mode-card h3 {font-size:0.9rem;font-weight:600;margin-bottom:0.3rem;color:var(--blue);}
+.mode-card p {font-size:0.78rem;color:var(--muted);line-height:1.4;}
+.btn-start {
+  background:var(--blue);
+  color:#fff;
+  border:none;
+  border-radius:10px;
+  padding:1rem 3rem;
+  font-size:1rem;
+  font-weight:600;
+  cursor:pointer;
+  font-family:'IBM Plex Sans',sans-serif;
+  transition:all 0.2s;
+  margin-top:1rem;
+}
+.btn-start:hover{background:#1a4a8a;transform:translateY(-2px);box-shadow:0 6px 20px rgba(26,58,107,0.3);}
+
+/* QUIZ */
+#quiz-screen {display:none;max-width:760px;margin:0 auto;padding:2rem 1.5rem 4rem;}
+
+/* Header del quiz */
+.quiz-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:1rem 0;
+  border-bottom:2px solid var(--ink);
+  margin-bottom:2rem;
+}
+.quiz-title {
+  font-family:'Playfair Display',serif;
+  font-size:1.1rem;
+  font-weight:700;
+  color:var(--blue);
+}
+.quiz-counter {
+  font-size:0.85rem;
+  font-weight:600;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+
+/* Barra de progreso */
+.prog-wrap {
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:0.8rem 1.2rem;
+  margin-bottom:1.5rem;
+  display:flex;
+  gap:1rem;
+  align-items:center;
+}
+.prog-track {flex:1;height:5px;background:var(--border);border-radius:100px;overflow:hidden;}
+.prog-fill {height:100%;background:linear-gradient(90deg,var(--blue),#4a90d9);border-radius:100px;transition:width 0.5s ease;}
+.prog-pct {font-size:0.78rem;font-weight:600;color:var(--muted);white-space:nowrap;}
+
+/* Tipo badge */
+.type-badge {
+  display:inline-flex;
+  align-items:center;
+  gap:0.4rem;
+  font-size:0.7rem;
+  font-weight:600;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  padding:0.3rem 0.8rem;
+  border-radius:4px;
+  margin-bottom:0.8rem;
+}
+.type-likert {background:#e8f0fb;color:var(--blue);border:1px solid #b8d0f0;}
+.type-situacional {background:#fef3e2;color:var(--amber);border:1px solid #f0d898;}
+.type-trampa {background:#fde8e8;color:var(--red);border:1px solid #f0b8b8;}
+
+/* Card pregunta */
+.q-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:2rem;
+  margin-bottom:1.2rem;
+  box-shadow:0 2px 8px rgba(26,18,8,0.06);
+  animation:slideUp 0.3s ease;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.q-num {font-size:0.7rem;color:var(--muted);font-weight:600;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:0.6rem;}
+.q-competencia {font-size:0.78rem;color:var(--blue);font-weight:600;margin-bottom:0.8rem;}
+
+/* Caso situacional */
+.caso-box {
+  background:var(--surface2);
+  border-left:3px solid var(--amber);
+  border-radius:0 8px 8px 0;
+  padding:1rem 1.2rem;
+  margin-bottom:1.2rem;
+  font-size:0.88rem;
+  line-height:1.6;
+  color:var(--ink2);
+  font-style:italic;
+}
+
+.q-text {
+  font-size:1rem;
+  line-height:1.65;
+  color:var(--ink);
+  margin-bottom:1.5rem;
+  font-weight:400;
+}
+.hint-row {
+  background:#eef6f1;
+  border:1px solid #b8dfc8;
+  border-radius:8px;
+  padding:0.7rem 1rem;
+  margin-bottom:1.3rem;
+  font-size:0.78rem;
+  color:#1e6b3a;
+  display:flex;
+  gap:0.5rem;
+}
+
+/* LIKERT */
+.likert-wrap {display:grid;grid-template-columns:repeat(5,1fr);gap:0.5rem;}
+.likert-opt {
+  display:flex;flex-direction:column;align-items:center;gap:0.4rem;cursor:pointer;
+}
+.likert-btn {
+  width:100%;aspect-ratio:1;max-width:60px;border-radius:10px;
+  border:2px solid var(--border);background:var(--surface2);
+  cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;
+}
+.likert-btn:hover{border-color:var(--blue);transform:translateY(-2px);}
+.likert-opt.selected .likert-btn{
+  border-color:var(--blue);background:#ddeafa;
+  box-shadow:0 0 0 3px rgba(26,58,107,0.15);transform:translateY(-3px);
+}
+.likert-lbl {font-size:0.6rem;color:var(--muted);text-align:center;line-height:1.3;font-weight:500;}
+
+/* SITUACIONAL - opciones A/B/C */
+.sit-opts {display:flex;flex-direction:column;gap:0.7rem;}
+.sit-opt {
+  background:var(--surface2);
+  border:2px solid var(--border);
+  border-radius:10px;
+  padding:1rem 1.2rem;
+  cursor:pointer;
+  transition:all 0.2s;
+  display:flex;
+  gap:1rem;
+  align-items:flex-start;
+}
+.sit-opt:hover{border-color:var(--blue);background:#eef3fb;}
+.sit-opt.selected{border-color:var(--blue);background:#ddeafa;}
+.sit-opt.correct{border-color:var(--green);background:#e8f5ee;}
+.sit-opt.wrong{border-color:var(--red);background:#fde8e8;}
+.opt-letter {
+  width:28px;height:28px;border-radius:50%;
+  background:var(--border);color:var(--ink2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.78rem;font-weight:700;flex-shrink:0;margin-top:1px;
+  transition:all 0.2s;
+}
+.sit-opt.selected .opt-letter{background:var(--blue);color:#fff;}
+.sit-opt.correct .opt-letter{background:var(--green);color:#fff;}
+.sit-opt.wrong .opt-letter{background:var(--red);color:#fff;}
+.opt-text{font-size:0.88rem;line-height:1.5;color:var(--ink2);}
+
+/* Feedback */
+.feedback-box {
+  margin-top:1.2rem;
+  padding:1rem 1.2rem;
+  border-radius:10px;
+  font-size:0.82rem;
+  line-height:1.5;
+  display:none;
+  animation:fadeIn 0.3s ease;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.feedback-box.show{display:block;}
+.feedback-box.optimal{background:#e8f5ee;border:1px solid #a8d8b8;color:#1e5c30;}
+.feedback-box.good{background:#eef3fb;border:1px solid #b8d0f0;color:#1a3a6b;}
+.feedback-box.neutral{background:#fef9e7;border:1px solid #f0e098;color:#7a5a10;}
+.feedback-box.low{background:#fde8e8;border:1px solid #f0b8b8;color:#8b1a1a;}
+.feedback-box.trampa{background:#fdf0e8;border:1px solid #f0c898;color:#6b3010;}
+
+/* NAV */
+.nav-row{display:flex;justify-content:flex-end;gap:0.8rem;margin-top:1.5rem;}
+.btn-nav {
+  padding:0.7rem 1.6rem;border-radius:8px;font-size:0.88rem;
+  font-weight:600;cursor:pointer;border:none;font-family:'IBM Plex Sans',sans-serif;transition:all 0.2s;
+}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted);}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue);}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 3px 10px rgba(26,58,107,0.25);}
+.btn-primary:hover{background:#1a4a8a;transform:translateY(-1px);}
+.btn-primary:disabled{opacity:0.35;cursor:not-allowed;transform:none;}
+
+/* RESULTADO */
+#result-screen{display:none;max-width:800px;margin:0 auto;padding:2rem 1.5rem 4rem;}
+.result-top{
+  background:var(--blue);
+  color:#fff;
+  border-radius:20px;
+  padding:2.5rem;
+  text-align:center;
+  margin-bottom:1.5rem;
+  position:relative;
+  overflow:hidden;
+}
+.result-top::before{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M20 20c0-5.5-4.5-10-10-10S0 14.5 0 20s4.5 10 10 10 10-4.5 10-10zm10 0c0-5.5 4.5-10 10-10s10 4.5 10 10-4.5 10-10 10-10-4.5-10-10z'/%3E%3C/g%3E%3C/svg%3E");
+}
+.result-top h2{font-family:'Playfair Display',serif;font-size:1.1rem;opacity:0.8;margin-bottom:0.5rem;}
+.score-big{font-family:'Playfair Display',serif;font-size:5rem;font-weight:900;line-height:1;}
+.score-label{font-size:1.1rem;opacity:0.85;margin-top:0.3rem;}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;}
+.result-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.5rem;}
+.result-card h3{
+  font-family:'Playfair Display',serif;font-size:1rem;
+  color:var(--blue);margin-bottom:1rem;
+  border-bottom:1px solid var(--border);padding-bottom:0.5rem;
+}
+.dim-bar{margin-bottom:0.9rem;}
+.dim-label{display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:0.25rem;font-weight:500;}
+.dim-track{height:6px;background:var(--border);border-radius:100px;overflow:hidden;}
+.dim-fill{height:100%;border-radius:100px;transition:width 0.9s ease;}
+
+.breakdown-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:1rem;}
+.breakdown-card h3{font-family:'Playfair Display',serif;font-size:1rem;color:var(--blue);margin-bottom:1rem;}
+.bk-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:0.6rem 0;border-bottom:1px solid var(--surface2);
+  font-size:0.84rem;
+}
+.bk-row:last-child{border:none;}
+.bk-tag{
+  font-size:0.65rem;padding:0.2rem 0.6rem;border-radius:4px;font-weight:600;
+}
+
+.tips-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:1rem;}
+.tips-card h3{font-family:'Playfair Display',serif;font-size:1rem;color:var(--blue);margin-bottom:1rem;}
+.tip{display:flex;gap:0.75rem;margin-bottom:0.9rem;font-size:0.84rem;line-height:1.55;color:var(--ink2);}
+
+.btn-reiniciar{
+  width:100%;padding:1rem;background:var(--ink);color:#fff;
+  border:none;border-radius:12px;font-size:0.95rem;font-weight:600;
+  cursor:pointer;font-family:'IBM Plex Sans',sans-serif;
+  transition:all 0.2s;margin-top:0.5rem;
+}
+.btn-reiniciar:hover{background:var(--blue);transform:translateY(-2px);}
+
+@media(max-width:580px){
+  .info-grid,.mode-cards,.result-grid{grid-template-columns:1fr;}
+  .likert-wrap{gap:0.3rem;}
+  .likert-lbl{font-size:0.55rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- PANTALLA INICIO -->
+<div id="start-screen">
+  <div class="crest">🏛️</div>
+  <h1>Simulador Psicotécnico<br>Univalle</h1>
+  <p class="tagline">Preparación para concursos de méritos · Personal Administrativo</p>
+
+  <div class="info-grid">
+    <div class="info-card"><div class="num">100</div><div class="lbl">Preguntas</div></div>
+    <div class="info-card"><div class="num">2</div><div class="lbl">Modalidades</div></div>
+    <div class="info-card"><div class="num">10</div><div class="lbl">Competencias</div></div>
+  </div>
+
+  <div class="mode-cards">
+    <div class="mode-card active" id="mode-completo" onclick="selectMode('completo')">
+      <h3>🎯 Completo (100 preguntas)</h3>
+      <p>50 Likert + 40 Juicio Situacional + 10 Preguntas trampa. Simulacro total, ideal para preparación definitiva.</p>
+    </div>
+    <div class="mode-card" id="mode-rapido" onclick="selectMode('rapido')">
+      <h3>⚡ Rápido (30 preguntas)</h3>
+      <p>Selección aleatoria de las 3 modalidades. Ideal para repasar en poco tiempo.</p>
+    </div>
+  </div>
+
+  <button class="btn-start" onclick="startQuiz()">Comenzar simulacro →</button>
+  <p style="margin-top:1rem;font-size:0.78rem;color:var(--muted)">
+    Basado en: Big Five (OCEAN) · DISC · Inteligencia Emocional (Goleman) · Decreto 815 de 2018 (CNSC) · Acuerdo 025 Univalle
+  </p>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz-screen">
+  <div class="quiz-header">
+    <div class="quiz-title">🏛️ Simulador Univalle</div>
+    <div class="quiz-counter" id="quiz-counter">1 / 100</div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    <div class="prog-pct" id="prog-pct">0%</div>
+  </div>
+  <div id="q-area"></div>
+  <div class="nav-row">
+    <button class="btn-nav btn-ghost" id="btn-prev" onclick="prevQ()" style="display:none">← Anterior</button>
+    <button class="btn-nav btn-primary" id="btn-next" onclick="nextQ()" disabled>Siguiente →</button>
+  </div>
+</div>
+
+<!-- RESULTADO -->
+<div id="result-screen"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// BASE DE PREGUNTAS — 100 preguntas
+// ═══════════════════════════════════════════════════════
+
+const PREGUNTAS = [
+
+// ─── BLOQUE 1: LIKERT — Big Five / OCEAN (20 preguntas) ───────────────────
+
+{id:1, tipo:'likert', bloque:'Big Five · Apertura', competencia:'Apertura a la experiencia',
+ texto:'Disfruto aprender sobre temas que están fuera de mi área de trabajo habitual.',
+ hint:'Evalúa: Apertura (O). Factor clave en cargos administrativos que requieren versatilidad.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Perfil alto en Apertura. Proyectas curiosidad intelectual y disposición al aprendizaje continuo — muy valorado en instituciones de educación superior como Univalle.'},
+           4:{cls:'good',msg:'👍 Sólido. Buena apertura al conocimiento.'},
+           3:{cls:'neutral',msg:'⚠️ Neutro. No comunica un perfil claro de crecimiento. Evita el punto medio.'},
+           2:{cls:'low',msg:'❌ Sugiere poca flexibilidad intelectual. Penaliza en entornos universitarios.'},
+           1:{cls:'low',msg:'❌ Perfil cerrado. Muy penalizado en contextos académicos como Univalle.'}},
+ dim:{'Apertura':5,'Adaptabilidad':3}},
+
+{id:2, tipo:'likert', bloque:'Big Five · Responsabilidad', competencia:'Responsabilidad y cumplimiento',
+ texto:'Cuando me comprometo a entregar algo en una fecha, lo cumplo aunque tenga que trabajar horas extra.',
+ hint:'Evalúa: Conscientiousness (C) / Responsabilidad. Predictor #1 de desempeño laboral según meta-análisis (Barrick & Mount, 1991).',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Alta Responsabilidad. Uno de los predictores más sólidos de desempeño en cualquier cargo. Ideal para funciones administrativas.'},
+           4:{cls:'good',msg:'👍 Muy responsable. Respuesta sólida.'},
+           3:{cls:'neutral',msg:'⚠️ Ambiguo. ¿Cumples o no? El 3 genera duda en el evaluador.'},
+           2:{cls:'low',msg:'❌ Puede leerse como incumplimiento o falta de compromiso.'},
+           1:{cls:'low',msg:'❌ Perfil muy irresponsable percibido. Eliminatorio en cargos de carrera administrativa.'}},
+ dim:{'Responsabilidad':5,'Orientación al logro':4}},
+
+{id:3, tipo:'likert', bloque:'Big Five · Extraversión', competencia:'Comunicación y sociabilidad',
+ texto:'Me resulta fácil iniciar conversaciones con personas que no conozco en contextos laborales.',
+ hint:'Evalúa: Extraversión (E). Importante en cargos con atención a usuarios y trabajo en equipo.',
+ optimo:4,
+ feedback:{5:{cls:'good',msg:'👍 Alta extraversión. Muy bueno para cargos de atención al usuario. Ojo: el 4 puede ser más creíble que el 5 en perfiles analistas.'},
+           4:{cls:'optimal',msg:'✅ Equilibrio perfecto. Extraversión funcional sin parecer forzado. La respuesta óptima para el nivel administrativo.'},
+           3:{cls:'neutral',msg:'⚠️ Ambiguo. Para cargos de servicio ciudadano puede penalizar.'},
+           2:{cls:'low',msg:'❌ Introversión marcada. Penaliza si el cargo involucra usuarios.'},
+           1:{cls:'low',msg:'❌ Muy bajo en sociabilidad. Descartante para cargos de cara al público.'}},
+ dim:{'Comunicación':4,'Trabajo en equipo':3}},
+
+{id:4, tipo:'likert', bloque:'Big Five · Amabilidad', competencia:'Cooperación y servicio',
+ texto:'Cuando un compañero tiene dificultades con su carga de trabajo, ofrezco ayuda aunque no se lo pidan.',
+ hint:'Evalúa: Agreeableness (A) / Amabilidad. Predice comportamiento prosocial y calidad del trabajo en equipo.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Alta Amabilidad. Proyectas colaboración genuina, fundamental en equipos de trabajo universitario.'},
+           4:{cls:'good',msg:'👍 Cooperativo y confiable.'},
+           3:{cls:'neutral',msg:'⚠️ Puede verse como indiferencia hacia el equipo.'},
+           2:{cls:'low',msg:'❌ Perfil individualista. Penaliza en trabajo colaborativo.'},
+           1:{cls:'low',msg:'❌ Muy bajo en cooperación. Negativo en casi todos los contextos.'}},
+ dim:{'Trabajo en equipo':5,'Comunicación':3}},
+
+{id:5, tipo:'likert', bloque:'Big Five · Estabilidad emocional', competencia:'Estabilidad emocional',
+ texto:'Cuando enfrento críticas sobre mi trabajo, las recibo de manera tranquila y las uso para mejorar.',
+ hint:'Evalúa: Neuroticismo inverso (N-) / Estabilidad emocional. Predictor de resiliencia y desempeño bajo presión.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Alta estabilidad emocional. Perfil de resiliencia muy valorado en el sector público donde la presión y la crítica son frecuentes.'},
+           4:{cls:'good',msg:'👍 Emocionalmente maduro.'},
+           3:{cls:'neutral',msg:'⚠️ Sugiere cierta vulnerabilidad a la crítica. Penaliza en entornos de evaluación continua.'},
+           2:{cls:'low',msg:'❌ Perfil reactivo emocional. Penaliza en cargos de alta exposición.'},
+           1:{cls:'low',msg:'❌ Inestabilidad emocional percibida. Muy penalizado.'}},
+ dim:{'Estabilidad emocional':5,'Adaptabilidad':3}},
+
+{id:6, tipo:'likert', bloque:'DISC · Dominancia', competencia:'Orientación al logro',
+ texto:'Prefiero tomar la iniciativa en los proyectos antes que esperar instrucciones detalladas.',
+ hint:'Evalúa: D (Dominancia) en DISC. Perfil de alta autonomía e iniciativa.',
+ optimo:4,
+ feedback:{5:{cls:'good',msg:'👍 Alta Dominancia. Muy bueno para cargos de coordinación. Para analista, el 4 puede ser más ajustado.'},
+           4:{cls:'optimal',msg:'✅ Iniciativa con criterio. Perfil ideal para el nivel administrativo/analista de Univalle.'},
+           3:{cls:'neutral',msg:'⚠️ Pasividad percibida. Penaliza en cargos con autonomía esperada.'},
+           2:{cls:'low',msg:'❌ Dependencia de instrucciones. Penaliza en cargos analistas.'},
+           1:{cls:'low',msg:'❌ Perfil excesivamente pasivo. Negativo.'}},
+ dim:{'Orientación al logro':5,'Autonomía':4}},
+
+{id:7, tipo:'likert', bloque:'DISC · Influencia', competencia:'Comunicación persuasiva',
+ texto:'Cuando debo presentar un informe o propuesta, logro que mi audiencia comprenda y se convenza de mis argumentos.',
+ hint:'Evalúa: I (Influencia) en DISC. Habilidad de comunicación y persuasión, relevante en cargos profesionales.',
+ optimo:4,
+ feedback:{5:{cls:'good',msg:'👍 Alta influencia comunicativa. Muy bueno. El 4 puede ser más creíble.'},
+           4:{cls:'optimal',msg:'✅ Comunicación efectiva y convincente. Perfil ideal para analistas y profesionales administrativos.'},
+           3:{cls:'neutral',msg:'⚠️ Sugiere inseguridad en la comunicación formal.'},
+           2:{cls:'low',msg:'❌ Baja capacidad de influencia comunicativa.'},
+           1:{cls:'low',msg:'❌ Perfil con dificultades de comunicación. Penaliza en casi todos los cargos.'}},
+ dim:{'Comunicación':5,'Liderazgo':3}},
+
+{id:8, tipo:'likert', bloque:'DISC · Estabilidad', competencia:'Adaptabilidad',
+ texto:'Cuando cambian los procesos o procedimientos de trabajo, me adapto sin afectar mi productividad.',
+ hint:'Evalúa: S (Estabilidad) en DISC — nivel saludable de adaptación. La estabilidad extrema puede ser rigidez.',
+ optimo:4,
+ feedback:{5:{cls:'good',msg:'👍 Muy adaptable. Solo ojo que el 5 podría sugerir que no te importa ningún cambio, lo cual puede sonar irreal.'},
+           4:{cls:'optimal',msg:'✅ Adaptación funcional. El balance ideal entre estabilidad y flexibilidad.'},
+           3:{cls:'neutral',msg:'⚠️ Puede leerse como resistencia moderada al cambio.'},
+           2:{cls:'low',msg:'❌ Rigidez percibida. Penaliza en entornos que cambian continuamente.'},
+           1:{cls:'low',msg:'❌ Perfil muy rígido. Negativo en instituciones que se transforman.'}},
+ dim:{'Adaptabilidad':5,'Estabilidad emocional':3}},
+
+{id:9, tipo:'likert', bloque:'DISC · Conciencia', competencia:'Calidad y precisión',
+ texto:'Antes de entregar un trabajo, lo reviso cuidadosamente para asegurar que no haya errores.',
+ hint:'Evalúa: C (Conciencia/Cumplimiento) en DISC. Perfil analítico y orientado a la calidad.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Perfil C (Conciencia) alto. Muy valorado en cargos administrativos y analistas donde la precisión y calidad son críticas.'},
+           4:{cls:'good',msg:'👍 Alta calidad. Sólido.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir entregas con errores ocasionales. Penaliza en cargos de análisis.'},
+           2:{cls:'low',msg:'❌ Descuido percibido. Muy penalizado en cargos que manejan información.'},
+           1:{cls:'low',msg:'❌ Perfil con baja conciencia de calidad. Eliminatorio para cargos técnico-administrativos.'}},
+ dim:{'Calidad':5,'Responsabilidad':4}},
+
+{id:10, tipo:'likert', bloque:'Inteligencia Emocional · Autoconciencia', competencia:'Autoconciencia emocional',
+ texto:'Soy capaz de identificar con precisión mis emociones en el momento en que las experimento.',
+ hint:'Evalúa: Autoconciencia (Goleman, 1995). Primer componente de la IE, base de todos los demás.',
+ optimo:4,
+ feedback:{5:{cls:'good',msg:'👍 Alta autoconciencia. Ojo: el 5 puede percibirse como exceso de introspección. El 4 es más equilibrado.'},
+           4:{cls:'optimal',msg:'✅ Autoconciencia saludable. Perfil de inteligencia emocional maduro.'},
+           3:{cls:'neutral',msg:'⚠️ Sugiere que no siempre entiendes tus propias reacciones. Penaliza en cargos con manejo de personas.'},
+           2:{cls:'low',msg:'❌ Baja autoconciencia emocional. Penaliza en cargos de servicio y liderazgo.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Perfil con bajo manejo emocional percibido.'}},
+ dim:{'Inteligencia emocional':5,'Estabilidad emocional':3}},
+
+{id:11, tipo:'likert', bloque:'Inteligencia Emocional · Autoregulación', competencia:'Autorregulación emocional',
+ texto:'Cuando me siento frustrado en el trabajo, mantengo el control y no dejo que eso afecte mi trato con los demás.',
+ hint:'Evalúa: Autorregulación (Goleman). Capacidad de controlar impulsos y actuar de manera reflexiva.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Alta autorregulación. Uno de los predictores más sólidos de éxito en cargos de atención ciudadana y trabajo en equipo.'},
+           4:{cls:'good',msg:'👍 Buena autorregulación. Respuesta sólida.'},
+           3:{cls:'neutral',msg:'⚠️ Sugiere que a veces pierdes el control emocional. Penaliza en servicio al usuario.'},
+           2:{cls:'low',msg:'❌ Perfil con baja autorregulación. Negativo para cargos con presión.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Indica reactividad emocional alta. Penaliza fuertemente.'}},
+ dim:{'Inteligencia emocional':5,'Estabilidad emocional':4}},
+
+{id:12, tipo:'likert', bloque:'Inteligencia Emocional · Motivación', competencia:'Motivación intrínseca',
+ texto:'Encuentro satisfacción en mi trabajo incluso en tareas repetitivas o que no me generan reconocimiento inmediato.',
+ hint:'Evalúa: Motivación intrínseca (Goleman). Predice persistencia y desempeño sostenido.',
+ optimo:4,
+ feedback:{5:{cls:'good',msg:'👍 Alta motivación intrínseca. Puede sonar un poco irreal. El 4 es más creíble y proyecta madurez.'},
+           4:{cls:'optimal',msg:'✅ Motivación genuina con realismo. Perfil muy atractivo para empleadores del sector público.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir desmotivación en tareas rutinarias, que abundan en lo administrativo.'},
+           2:{cls:'low',msg:'❌ Perfil desmotivado. Penaliza en entornos con alta carga de procesos.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Sugiere que solo trabajas por obligación. Negativo.'}},
+ dim:{'Motivación':5,'Orientación al logro':3}},
+
+{id:13, tipo:'likert', bloque:'Inteligencia Emocional · Empatía', competencia:'Empatía',
+ texto:'Cuando un usuario o compañero está molesto, entiendo su perspectiva antes de responder o tomar acción.',
+ hint:'Evalúa: Empatía (Goleman). Predictor de calidad en servicio al ciudadano y trabajo en equipo.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Alta empatía. Fundamental para cargos en instituciones públicas de educación donde se atiende a estudiantes, docentes y comunidad.'},
+           4:{cls:'good',msg:'👍 Empático y funcional.'},
+           3:{cls:'neutral',msg:'⚠️ Puede verse como indiferencia ante las emociones ajenas.'},
+           2:{cls:'low',msg:'❌ Baja empatía percibida. Penaliza en servicio al usuario.'},
+           1:{cls:'low',msg:'❌ Perfil frío. Descartante para cargos con atención a comunidad universitaria.'}},
+ dim:{'Empatía':5,'Comunicación':4}},
+
+{id:14, tipo:'likert', bloque:'Inteligencia Emocional · Habilidades sociales', competencia:'Habilidades sociales',
+ texto:'Soy hábil para crear un ambiente de colaboración y buen clima en los equipos donde participo.',
+ hint:'Evalúa: Habilidades sociales (Goleman). Capacidad de gestionar relaciones y crear cohesión.',
+ optimo:4,
+ feedback:{5:{cls:'good',msg:'👍 Excelente perfil social. Muy bueno. El 4 puede ser más creíble y auténtico.'},
+           4:{cls:'optimal',msg:'✅ Habilidades sociales sólidas. Perfil ideal para trabajo en equipo universitario.'},
+           3:{cls:'neutral',msg:'⚠️ Ambiguo. ¿Aportas al clima o no?'},
+           2:{cls:'low',msg:'❌ Baja habilidad social percibida. Penaliza en equipos colaborativos.'},
+           1:{cls:'low',msg:'❌ Perfil con dificultades de relación. Muy penalizado.'}},
+ dim:{'Habilidades sociales':5,'Trabajo en equipo':4}},
+
+{id:15, tipo:'likert', bloque:'CNSC · Transparencia', competencia:'Transparencia',
+ texto:'Comparto información relevante con mi equipo y superiores, aunque no me lo pidan explícitamente.',
+ hint:'Evalúa: Transparencia (Competencia común CNSC - Decreto 815/2018). Fundamental en el sector público.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Alta transparencia. Competencia crítica en el sector público colombiano. Predice comportamiento ético y confianza institucional.'},
+           4:{cls:'good',msg:'👍 Transparente y confiable.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir que retienes información en ocasiones. Muy penalizado en lo público.'},
+           2:{cls:'low',msg:'❌ Perfil poco transparente. Señal negativa para cargos de carrera administrativa.'},
+           1:{cls:'low',msg:'❌ Muy bajo en transparencia. Eliminatorio en concursos públicos.'}},
+ dim:{'Transparencia':5,'Integridad':5}},
+
+{id:16, tipo:'likert', bloque:'CNSC · Compromiso', competencia:'Compromiso con la organización',
+ texto:'Me identifico con los valores y objetivos de la institución donde trabajo y actúo acorde a ellos.',
+ hint:'Evalúa: Compromiso con la Organización (CNSC - Decreto 815/2018). Una de las 4 competencias comunes a todos los servidores.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Alto compromiso institucional. Exactamente lo que busca Univalle como entidad pública de educación superior. Proyectas alineación con la misión universitaria.'},
+           4:{cls:'good',msg:'👍 Comprometido y alineado.'},
+           3:{cls:'neutral',msg:'⚠️ Puede leerse como compromiso condicional. Penaliza en concursos de carrera.'},
+           2:{cls:'low',msg:'❌ Bajo compromiso institucional percibido.'},
+           1:{cls:'low',msg:'❌ Perfil desalineado. Muy penalizado en el sector público.'}},
+ dim:{'Compromiso':5,'Responsabilidad':4}},
+
+{id:17, tipo:'likert', bloque:'Big Five · Apertura', competencia:'Innovación y mejora continua',
+ texto:'Busco activamente formas de mejorar los procesos de trabajo, aunque funcionen aceptablemente.',
+ hint:'Evalúa: Apertura (O) + Conscientiousness (C). Perfil de mejora continua, muy valorado en instituciones académicas.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Perfil innovador y de mejora continua. Muy atractivo en Univalle, institución que valora la calidad académica y administrativa.'},
+           4:{cls:'good',msg:'👍 Orientado a la mejora. Sólido.'},
+           3:{cls:'neutral',msg:'⚠️ Puede percibirse como conformismo. Penaliza en entornos de calidad.'},
+           2:{cls:'low',msg:'❌ Perfil conformista. Bajo en pro-actividad.'},
+           1:{cls:'low',msg:'❌ Sin iniciativa de mejora. Penaliza en cargos de análisis y profesionales.'}},
+ dim:{'Apertura':4,'Orientación al logro':5}},
+
+{id:18, tipo:'likert', bloque:'DISC · Dominancia', competencia:'Toma de decisiones',
+ texto:'Cuando tengo información suficiente, tomo decisiones con rapidez sin necesitar validación constante.',
+ hint:'Evalúa: D (Dominancia) + Autonomía. Toma de decisiones bajo criterio propio.',
+ optimo:4,
+ feedback:{5:{cls:'good',msg:'👍 Alta autonomía decisional. Muy bien para coordinadores. Para analistas el 4 es más ajustado.'},
+           4:{cls:'optimal',msg:'✅ Autonomía con criterio. Perfil equilibrado para el nivel analista de Univalle.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir dependencia excesiva de validación.'},
+           2:{cls:'low',msg:'❌ Perfil dependiente. Penaliza en cargos con responsabilidades propias.'},
+           1:{cls:'low',msg:'❌ Muy bajo en autonomía. Negativo.'}},
+ dim:{'Autonomía':5,'Orientación al logro':3}},
+
+{id:19, tipo:'likert', bloque:'Inteligencia Emocional · Motivación', competencia:'Superación personal',
+ texto:'Me fijo metas de desarrollo profesional y las persigo con constancia más allá de los requisitos del cargo.',
+ hint:'Evalúa: Motivación de logro (McClelland) + Conscientiousness (Big Five). Predictor de carrera y ascenso.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Alta motivación de logro. Perfil de crecimiento continuo, muy valorado en instituciones que promueven carrera administrativa interna.'},
+           4:{cls:'good',msg:'👍 Motivado y orientado al desarrollo.'},
+           3:{cls:'neutral',msg:'⚠️ Sugiere que las metas personales no son prioridad. Puede penalizar.'},
+           2:{cls:'low',msg:'❌ Bajo en motivación de superación. Penaliza para cargos con carrera.'},
+           1:{cls:'low',msg:'❌ Perfil estacionario. Negativo en contextos de carrera administrativa.'}},
+ dim:{'Motivación':5,'Responsabilidad':4}},
+
+{id:20, tipo:'likert', bloque:'Big Five · Responsabilidad', competencia:'Gestión del tiempo',
+ texto:'Organizo mi tiempo de trabajo de manera que siempre puedo cumplir mis compromisos sin generar urgencias innecesarias.',
+ hint:'Evalúa: Conscientiousness (C). La gestión del tiempo es uno de sus subfactores clave (Barrick & Mount, 1991).',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Excelente gestión del tiempo. Predictor directo de desempeño en cargos administrativos con múltiples responsabilidades.'},
+           4:{cls:'good',msg:'👍 Organizado y cumplido.'},
+           3:{cls:'neutral',msg:'⚠️ Sugiere urgencias ocasionales. En cargos administrativos puede penalizar.'},
+           2:{cls:'low',msg:'❌ Perfil desorganizado percibido.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Negativo para cualquier cargo.'}},
+ dim:{'Responsabilidad':5,'Orientación al logro':4}},
+
+// ─── BLOQUE 2: LIKERT ADICIONAL — Competencias comportamentales (20 preguntas) ──
+
+{id:21, tipo:'likert', bloque:'CNSC · Orientación al usuario', competencia:'Orientación al usuario y ciudadano',
+ texto:'Cuando atiendo una solicitud de un usuario, priorizo su satisfacción aunque requiera más esfuerzo de mi parte.',
+ hint:'Evalúa: Orientación al usuario y al ciudadano (Competencia CNSC). Fundamental en instituciones públicas de servicio.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Excelente orientación al usuario. En Univalle, el "ciudadano" es la comunidad universitaria: estudiantes, docentes, egresados. Perfil estrella.'},
+           4:{cls:'good',msg:'👍 Buena orientación al servicio.'},
+           3:{cls:'neutral',msg:'⚠️ Puede verse como servicio mediocre. Penaliza en Univalle donde la atención a la comunidad es misión.'},
+           2:{cls:'low',msg:'❌ Baja orientación al usuario. Negativo en cargos administrativos universitarios.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Descartante para cargos de cara a la comunidad.'}},
+ dim:{'Servicio al usuario':5,'Empatía':4}},
+
+{id:22, tipo:'likert', bloque:'Trabajo en equipo', competencia:'Colaboración interdisciplinaria',
+ texto:'Trabajo con igual efectividad en equipos conformados por personas de distintas áreas o disciplinas.',
+ hint:'Evalúa: Trabajo en equipo + Apertura (Big Five). La interdisciplinariedad es un valor core en universidades.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Perfil colaborativo interdisciplinario. Clave en Univalle donde lo administrativo interactúa con docentes, investigadores y directivos de diferentes áreas.'},
+           4:{cls:'good',msg:'👍 Colaborativo y adaptable.'},
+           3:{cls:'neutral',msg:'⚠️ Sugiere dificultad con perfiles muy diferentes al propio.'},
+           2:{cls:'low',msg:'❌ Perfil poco adaptable al trabajo mixto.'},
+           1:{cls:'low',msg:'❌ Muy bajo en colaboración. Negativo.'}},
+ dim:{'Trabajo en equipo':5,'Apertura':4}},
+
+{id:23, tipo:'likert', bloque:'Integridad', competencia:'Ética pública',
+ texto:'Actúo de acuerdo con las normas y principios éticos incluso cuando no hay supervisión directa.',
+ hint:'Evalúa: Integridad + Conscientiousness. Predice comportamiento ético sin vigilancia (Ones & Viswesvaran, 1998).',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Alta integridad autónoma. El comportamiento ético sin supervisión es el indicador más valorado en el sector público colombiano.'},
+           4:{cls:'good',msg:'👍 Ético y confiable.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir que el comportamiento ético depende de vigilancia. Muy penalizado.'},
+           2:{cls:'low',msg:'❌ Baja integridad percibida. Señal negativa para cargos de carrera.'},
+           1:{cls:'low',msg:'❌ Perfil de baja ética. Eliminatorio en concursos públicos.'}},
+ dim:{'Integridad':5,'Transparencia':4}},
+
+{id:24, tipo:'likert', bloque:'Resolución de conflictos', competencia:'Manejo constructivo de conflictos',
+ texto:'Cuando hay un conflicto en el equipo, busco soluciones que beneficien a todas las partes y no solo a mi posición.',
+ hint:'Evalúa: Amabilidad (Big Five) + Habilidades sociales (IE). Estilo de resolución colaborativa (Thomas-Kilmann).',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Estilo colaborativo de resolución. El más valorado en equipos maduros y organizaciones que promueven el buen clima laboral.'},
+           4:{cls:'good',msg:'👍 Muy buen manejo de conflictos.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir que a veces prefieres evitar el conflicto en lugar de resolverlo.'},
+           2:{cls:'low',msg:'❌ Estilo competitivo o evitativo percibido. Penaliza en trabajo en equipo.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Perfil que no maneja conflictos constructivamente.'}},
+ dim:{'Habilidades sociales':5,'Comunicación':4}},
+
+{id:25, tipo:'likert', bloque:'Big Five · Responsabilidad', competencia:'Seguimiento y control',
+ texto:'Cuando inicio una tarea, hago seguimiento activo hasta asegurarme de que esté completamente terminada.',
+ hint:'Evalúa: Conscientiousness - subfactor perseverancia. Clave en cargos administrativos con procesos de largo aliento.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Alta perseverancia y seguimiento. Muy valorado en cargos que manejan procesos complejos o trámites que requieren gestión continua.'},
+           4:{cls:'good',msg:'👍 Persistente y cumplidor.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir abandono de tareas antes de completarlas.'},
+           2:{cls:'low',msg:'❌ Perfil con bajo seguimiento. Penaliza en cargos de gestión.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Negativo para cargos con responsabilidades propias.'}},
+ dim:{'Responsabilidad':5,'Orientación al logro':4}},
+
+{id:26, tipo:'likert', bloque:'DISC · Conciencia', competencia:'Análisis y precisión',
+ texto:'Antes de tomar una decisión, prefiero analizar la información disponible con detalle aunque esto tome más tiempo.',
+ hint:'Evalúa: C (Conciencia) en DISC. Perfil analítico, ideal para cargos de nivel analista.',
+ optimo:4,
+ feedback:{5:{cls:'good',msg:'👍 Alto análisis. Cuidado: el 5 puede sugerir parálisis por análisis. El 4 es más equilibrado.'},
+           4:{cls:'optimal',msg:'✅ Análisis con eficiencia. Perfil ideal para analistas que deben equilibrar rigor y oportunidad.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir que a veces decides sin información suficiente.'},
+           2:{cls:'low',msg:'❌ Perfil impulsivo en decisiones. Penaliza en cargos analistas.'},
+           1:{cls:'low',msg:'❌ Muy bajo en análisis. Negativo para cargos que requieren rigor.'}},
+ dim:{'Calidad':5,'Autonomía':3}},
+
+{id:27, tipo:'likert', bloque:'Inteligencia Emocional · Empatía', competencia:'Escucha activa',
+ texto:'Cuando alguien me explica un problema, escucho con atención completa antes de preparar mi respuesta.',
+ hint:'Evalúa: Empatía (IE) + Habilidades sociales. La escucha activa es un subfactor clave (Goleman, 1998).',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Alta escucha activa. Fundamentla en atención a la comunidad universitaria y trabajo en equipo. Uno de los comportamientos más valorados en servicio público.'},
+           4:{cls:'good',msg:'👍 Buen oyente. Sólido.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir que a veces no prestas atención completa.'},
+           2:{cls:'low',msg:'❌ Escucha pasiva percibida. Penaliza en servicio al usuario.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Perfil que no escucha activamente. Negativo.'}},
+ dim:{'Empatía':5,'Comunicación':4}},
+
+{id:28, tipo:'likert', bloque:'CNSC · Orientación a resultados', competencia:'Orientación a resultados',
+ texto:'Me esfuerzo por obtener los mejores resultados posibles, no solo por cumplir con el mínimo requerido.',
+ hint:'Evalúa: Orientación a resultados (Competencia CNSC). Predice desempeño por encima del estándar.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Alta orientación a resultados. Competencia diferenciadora en concursos de méritos. Proyectas que vas más allá del mínimo, clave para quedar primero en lista de elegibles.'},
+           4:{cls:'good',msg:'👍 Orientado a resultados. Muy bueno.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir conformismo con el mínimo. Penaliza en concurso competitivo.'},
+           2:{cls:'low',msg:'❌ Perfil de bajo esfuerzo voluntario. Negativo.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Descartante en concursos de méritos.'}},
+ dim:{'Orientación al logro':5,'Responsabilidad':4}},
+
+{id:29, tipo:'likert', bloque:'Big Five · Amabilidad', competencia:'Manejo de usuarios difíciles',
+ texto:'Mantengo un trato amable y respetuoso incluso con usuarios o compañeros que son difíciles o irrazonables.',
+ hint:'Evalúa: Agreeableness (A) + Autorregulación (IE). Clave para cargos de servicio en entornos complejos.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Alta amabilidad funcional. Perfil ideal para la atención a la comunidad universitaria diversa de Univalle, que incluye estudiantes en situaciones de estrés.'},
+           4:{cls:'good',msg:'👍 Amable y profesional.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir que la dificultad del usuario afecta la calidad del servicio.'},
+           2:{cls:'low',msg:'❌ Perfil reactivo ante usuarios difíciles. Penaliza en servicio público.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Perfil conflictivo en servicio al usuario. Descartante.'}},
+ dim:{'Empatía':4,'Estabilidad emocional':5}},
+
+{id:30, tipo:'likert', bloque:'Liderazgo', competencia:'Liderazgo informal',
+ texto:'Con frecuencia otros compañeros me consultan o me piden orientación, aunque no tenga un cargo de jefatura.',
+ hint:'Evalúa: Liderazgo informal + Habilidades sociales (IE) + Extraversión (Big Five).',
+ optimo:4,
+ feedback:{5:{cls:'good',msg:'👍 Alto liderazgo informal. Muy valorado para cargos con proyección de carrera. El 4 puede ser más creíble.'},
+           4:{cls:'optimal',msg:'✅ Liderazgo natural reconocido. Proyectas referencia y confianza sin imponerla.'},
+           3:{cls:'neutral',msg:'⚠️ Neutral. No dice mucho sobre tu capacidad de influencia.'},
+           2:{cls:'low',msg:'❌ Bajo en liderazgo informal. Puede penalizar si el cargo tiene proyección.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Perfil aislado percibido.'}},
+ dim:{'Liderazgo':5,'Habilidades sociales':4}},
+
+{id:31, tipo:'likert', bloque:'Big Five · Estabilidad', competencia:'Tolerancia a la incertidumbre',
+ texto:'Puedo trabajar con efectividad cuando no tengo todos los detalles claros o cuando la situación es ambigua.',
+ hint:'Evalúa: Neuroticismo inverso + Apertura (Big Five). Tolerancia a la ambigüedad (Frenkel-Brunswik, 1949).',
+ optimo:4,
+ feedback:{5:{cls:'good',msg:'👍 Alta tolerancia a la ambigüedad. Ojo: puede sonar como que no necesitas información. El 4 es más equilibrado.'},
+           4:{cls:'optimal',msg:'✅ Funcional bajo incertidumbre. Perfil ideal en entornos universitarios que cambian con frecuencia.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir parálisis ante la ambigüedad.'},
+           2:{cls:'low',msg:'❌ Baja tolerancia. Penaliza en entornos dinámicos como las universidades.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Negativo.'}},
+ dim:{'Adaptabilidad':5,'Estabilidad emocional':4}},
+
+{id:32, tipo:'likert', bloque:'DISC · Estabilidad', competencia:'Confiabilidad y consistencia',
+ texto:'Las personas de mi entorno laboral confían en que haré lo que prometo, sin necesidad de recordármelo.',
+ hint:'Evalúa: S (Estabilidad) + Conscientiousness (Big Five). Predice confiabilidad interpersonal.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Alta confiabilidad. El activo más valorado en equipos pequeños y entornos donde la coordinación depende de cumplimiento mutuo.'},
+           4:{cls:'good',msg:'👍 Confiable y consistente.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir que a veces no cumples lo prometido.'},
+           2:{cls:'low',msg:'❌ Baja confiabilidad percibida. Penaliza en trabajo en equipo.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Perfil no confiable. Muy negativo.'}},
+ dim:{'Responsabilidad':5,'Habilidades sociales':3}},
+
+{id:33, tipo:'likert', bloque:'Inteligencia Emocional · Habilidades sociales', competencia:'Gestión del clima laboral',
+ texto:'Cuando percibo tensión o mal ambiente en el equipo, tomo iniciativas para mejorar el clima sin esperar que lo haga la jefatura.',
+ hint:'Evalúa: Habilidades sociales (IE) + Liderazgo informal. Iniciativa de clima organizacional.',
+ optimo:4,
+ feedback:{5:{cls:'good',msg:'👍 Muy activo en el clima. El 4 puede ser más creíble sin sonar a que siempre intervienes.'},
+           4:{cls:'optimal',msg:'✅ Iniciativa de clima equilibrada. Muy valorado en Univalle para construir ambientes colaborativos.'},
+           3:{cls:'neutral',msg:'⚠️ Puede percibirse como pasividad ante el mal ambiente.'},
+           2:{cls:'low',msg:'❌ Bajo en iniciativa de clima. Penaliza en equipos donde el ambiente es clave.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Perfil indiferente al clima. Negativo.'}},
+ dim:{'Habilidades sociales':5,'Liderazgo':3}},
+
+{id:34, tipo:'likert', bloque:'Big Five · Apertura', competencia:'Aprendizaje continuo',
+ texto:'Dedico tiempo regularmente a actualizar mis conocimientos y habilidades profesionales.',
+ hint:'Evalúa: Apertura (O) + Conscientiousness (C). Aprendizaje continuo es requisito clave en carrera administrativa.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Alto aprendizaje continuo. En Univalle, una institución académica, el valor del conocimiento actualizado es estratégico. Proyectas alineación con su cultura.'},
+           4:{cls:'good',msg:'👍 Actualizado y en desarrollo.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir que el aprendizaje no es prioridad para ti.'},
+           2:{cls:'low',msg:'❌ Bajo en actualización. Penaliza en entornos académicos.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Muy negativo en instituciones de conocimiento.'}},
+ dim:{'Apertura':5,'Motivación':4}},
+
+{id:35, tipo:'likert', bloque:'CNSC · Compromiso', competencia:'Responsabilidad con lo público',
+ texto:'Cuido los recursos de la institución donde trabajo como si fueran propios y evito cualquier desperdicio.',
+ hint:'Evalúa: Compromiso con la Organización (CNSC) + Conscientiousness. Responsabilidad con los recursos públicos.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Alta responsabilidad con lo público. Fundamental en Univalle como institución estatal. Proyectas cuidado del patrimonio público, muy valorado en auditorías y evaluaciones.'},
+           4:{cls:'good',msg:'👍 Responsable con los recursos.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir descuido ocasional con recursos públicos. Muy penalizado.'},
+           2:{cls:'low',msg:'❌ Bajo cuidado de recursos públicos percibido. Señal negativa.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Eliminatorio en el sector público.'}},
+ dim:{'Integridad':5,'Compromiso':5}},
+
+{id:36, tipo:'likert', bloque:'Resolución de problemas', competencia:'Pensamiento analítico',
+ texto:'Cuando enfrento un problema complejo, lo descompongo en partes y analizo cada una antes de proponer una solución.',
+ hint:'Evalúa: Pensamiento analítico (Hay Group/Korn Ferry). Competencia técnica de alto impacto en nivel analista.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Alto pensamiento analítico. Competencia diferenciadora para el nivel analista. Proyectas rigor metodológico, clave en instituciones académicas.'},
+           4:{cls:'good',msg:'👍 Analítico y metódico.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir que a veces actúas sin análisis suficiente.'},
+           2:{cls:'low',msg:'❌ Bajo análisis. Penaliza en cargos analistas.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Negativo para cargos técnico-profesionales.'}},
+ dim:{'Calidad':5,'Autonomía':4}},
+
+{id:37, tipo:'likert', bloque:'Big Five · Extraversión', competencia:'Asertividad',
+ texto:'Expreso mis opiniones y desacuerdos de manera directa y respetuosa, aunque sea en reuniones con jerarquías superiores.',
+ hint:'Evalúa: Extraversión (subfactor asertividad) + Autorregulación (IE). Asertividad como habilidad clave.',
+ optimo:4,
+ feedback:{5:{cls:'good',msg:'👍 Alta asertividad. Ojo: el 5 puede leerse como agresividad. El 4 proyecta asertividad respetuosa.'},
+           4:{cls:'optimal',msg:'✅ Asertividad equilibrada. El perfil más valorado: directo sin ser confrontacional.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir que evitas expresar tu opinión. Penaliza en cargos que requieren criterio.'},
+           2:{cls:'low',msg:'❌ Pasividad comunicativa. Penaliza en reuniones y toma de decisiones.'},
+           1:{cls:'low',msg:'❌ Muy bajo en asertividad. Perfil que no da su opinión. Negativo.'}},
+ dim:{'Comunicación':5,'Liderazgo':3}},
+
+{id:38, tipo:'likert', bloque:'CNSC · Orientación a resultados', competencia:'Eficiencia',
+ texto:'Busco constantemente formas de hacer mi trabajo de manera más eficiente sin sacrificar la calidad.',
+ hint:'Evalúa: Orientación a resultados (CNSC) + Conscientiousness. Eficiencia como valor en gestión pública.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Alta eficiencia. En el contexto de eficiencia del Estado colombiano, proyectar este perfil es muy diferenciador en concursos de méritos.'},
+           4:{cls:'good',msg:'👍 Eficiente y de calidad.'},
+           3:{cls:'neutral',msg:'⚠️ Neutral. No proyecta diferenciación en un concurso competitivo.'},
+           2:{cls:'low',msg:'❌ Bajo en eficiencia percibida. Penaliza.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Negativo.'}},
+ dim:{'Orientación al logro':5,'Calidad':4}},
+
+{id:39, tipo:'likert', bloque:'Big Five · Amabilidad', competencia:'Trabajo en equipo diverso',
+ texto:'Me siento cómodo trabajando con personas que tienen opiniones o valores muy diferentes a los míos.',
+ hint:'Evalúa: Agreeableness (A) + Apertura (O). Trabajo en equipo con diversidad de pensamiento.',
+ optimo:4,
+ feedback:{5:{cls:'good',msg:'👍 Muy abierto a la diversidad. El 4 puede ser más realista y creíble.'},
+           4:{cls:'optimal',msg:'✅ Inclusivo y adaptable. Ideal en Univalle, universidad con gran diversidad disciplinaria y cultural.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir incomodidad con la diversidad de opiniones.'},
+           2:{cls:'low',msg:'❌ Bajo en tolerancia a la diversidad. Penaliza en equipos multidisciplinarios.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Negativo en entornos universitarios.'}},
+ dim:{'Trabajo en equipo':5,'Apertura':4}},
+
+{id:40, tipo:'likert', bloque:'Inteligencia Emocional · Autoregulación', competencia:'Manejo del estrés',
+ texto:'Cuando tengo múltiples tareas urgentes al mismo tiempo, mantengo la calma y priorizo efectivamente.',
+ hint:'Evalúa: Autorregulación (IE) + Conscientiousness. Gestión emocional bajo multitarea.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Excelente manejo del estrés bajo multitarea. Muy valorado en cargos administrativos universitarios donde los picos de trabajo son frecuentes (matrículas, grados, etc.).'},
+           4:{cls:'good',msg:'👍 Calmado y organizado bajo presión.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir que la multitarea te afecta. Penaliza en cargos con carga variable.'},
+           2:{cls:'low',msg:'❌ Baja gestión del estrés. Penaliza en entornos de alta carga.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Negativo.'}},
+ dim:{'Estabilidad emocional':5,'Responsabilidad':3}},
+
+// ─── BLOQUE 3: JUICIO SITUACIONAL — 40 preguntas ───────────────────────────
+
+{id:41, tipo:'situacional', bloque:'Juicio Situacional · Transparencia',
+ competencia:'Transparencia institucional',
+ caso:'Usted trabaja en la División de Recursos Humanos de Univalle. Al revisar un expediente de contratación, encuentra que falta un documento requerido por la normativa, pero el proceso ya fue aprobado por su jefe directo hace 3 días.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'Reporta la irregularidad a su jefe y propone una solución para subsanarla según la normativa.',
+   'No dice nada para evitar conflictos, ya que su jefe lo aprobó.',
+   'Comenta la situación con un compañero pero no toma acción formal.'
+ ],
+ correcta:0,
+ feedbacks:[
+   '✅ Respuesta óptima. Transparencia + integridad + orientación a la norma. Exactamente el comportamiento esperado de un servidor público: reportar, proponer solución, no ocultar.',
+   '❌ Encubrimiento por omisión. Aunque no es intencional, ocultar una irregularidad viola la transparencia y puede comprometer a la institución. Muy penalizado.',
+   '⚠️ Mejor que el silencio, pero insuficiente. Comentar sin actuar no protege a la institución ni cumple con el deber de un servidor público.'
+ ],
+ competenciaEval:'Transparencia · Integridad · Orientación a resultados'},
+
+{id:42, tipo:'situacional', bloque:'Juicio Situacional · Servicio al usuario',
+ competencia:'Orientación al usuario y ciudadano',
+ caso:'Un estudiante llega a su oficina angustiado porque el sistema le bloqueó la matrícula y mañana vence el plazo. El proceso no es de su dependencia, pero usted conoce a la persona encargada.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'Le dice que debe ir a la dependencia correcta y le da la dirección.',
+   'Lo acompaña o gestiona internamente para que su caso sea atendido hoy, aunque no sea su responsabilidad directa.',
+   'Le dice que no puede ayudarlo porque no es su área, y le pide que vuelva mañana.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '⚠️ Correcto en procedimiento, pero bajo en orientación al usuario. Dar información es lo mínimo. La respuesta óptima va más allá.',
+   '✅ Respuesta óptima. Orientación al ciudadano real: resolver el problema aunque no sea tu área. Este comportamiento define a los servidores públicos que marcan la diferencia.',
+   '❌ Indiferencia total. La respuesta más penalizada. Niega ayuda a un usuario en situación urgente. Viola la orientación al ciudadano.'
+ ],
+ competenciaEval:'Orientación al usuario · Empatía · Habilidades sociales'},
+
+{id:43, tipo:'situacional', bloque:'Juicio Situacional · Trabajo en equipo',
+ competencia:'Colaboración',
+ caso:'Su equipo debe entregar un informe importante mañana. Un compañero que tenía a cargo la sección más compleja se reporta enfermo. Usted ya terminó su parte.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'Avisa al jefe de la situación y ofrece su ayuda para completar la parte del compañero.',
+   'Espera a que el jefe asigne la tarea pendiente a alguien.',
+   'Entrega solo su parte del informe y explica que lo demás no era su responsabilidad.'
+ ],
+ correcta:0,
+ feedbacks:[
+   '✅ Respuesta óptima. Trabajo en equipo real + orientación a resultados. Ofrecer ayuda sin que te lo pidan es la diferencia entre un buen empleado y uno excepcional.',
+   '⚠️ Pasivo. Esperar instrucciones en una urgencia es correcto en teoría pero bajo en iniciativa. El evaluador prefiere proactividad.',
+   '❌ Individualismo. Entregar solo tu parte cuando el equipo falla proyecta falta de espíritu de equipo. Muy penalizado.'
+ ],
+ competenciaEval:'Trabajo en equipo · Orientación a resultados · Iniciativa'},
+
+{id:44, tipo:'situacional', bloque:'Juicio Situacional · Manejo de conflictos',
+ competencia:'Resolución constructiva de conflictos',
+ caso:'Dos compañeros de su equipo llevan semanas con un conflicto personal que está afectando el clima laboral y la productividad del grupo. Usted no es el jefe.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'No se involucra porque no es su problema ni su cargo resolver conflictos del equipo.',
+   'Habla con cada uno por separado de manera empática para entender la situación y propone que busquen un espacio de diálogo.',
+   'Informa inmediatamente al jefe para que él resuelva el conflicto.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '❌ Indiferencia ante un problema colectivo. Si el clima afecta al equipo, te afecta a ti. Ignorarlo es bajo en habilidades sociales.',
+   '✅ Respuesta óptima. Intervención empática e informal antes de escalar. Muestra liderazgo informal, empatía y habilidades sociales. El evaluador valora que intentas resolver antes de delegar.',
+   '⚠️ Correcto como opción final, pero escalar directamente sin intentar resolver puede verse como falta de iniciativa y habilidades sociales.'
+ ],
+ competenciaEval:'Habilidades sociales · Empatía · Liderazgo informal'},
+
+{id:45, tipo:'situacional', bloque:'Juicio Situacional · Integridad',
+ competencia:'Ética e integridad pública',
+ caso:'Un proveedor que lleva años trabajando con la universidad le ofrece un regalo costoso como "agradecimiento por su buen trabajo" durante un proceso de contratación que usted está gestionando.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'Acepta el regalo porque es un reconocimiento personal y no cambia su decisión objetiva.',
+   'Rechaza cortésmente el regalo y registra el hecho según los protocolos de la institución.',
+   'Rechaza el regalo pero no lo reporta para no crear conflicto con el proveedor.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '❌ Grave. Aceptar cualquier beneficio durante un proceso de contratación configura conflicto de interés. Violación ética y legal. Eliminatorio.',
+   '✅ Respuesta óptima. Rechazar + reportar. El doble paso es fundamental: protege la integridad del proceso y de la institución. Este comportamiento define la ética pública.',
+   '⚠️ Mejor que aceptar, pero incompleto. No reportar el intento es una omisión que puede verse como complicidad pasiva en auditorías futuras.'
+ ],
+ competenciaEval:'Integridad · Transparencia · Compromiso institucional'},
+
+{id:46, tipo:'situacional', bloque:'Juicio Situacional · Adaptabilidad',
+ competencia:'Adaptación al cambio',
+ caso:'La universidad implementa un nuevo sistema de gestión documental que cambia completamente los procesos que usted maneja. La capacitación fue solo de 2 horas y hay muchas dudas.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'Busca recursos adicionales (tutoriales, manuales, compañeros con más experiencia) para aprender el sistema lo antes posible.',
+   'Continúa usando los métodos anteriores hasta que el sistema esté mejor documentado.',
+   'Reporta al jefe que no puede trabajar bien hasta recibir más capacitación.'
+ ],
+ correcta:0,
+ feedbacks:[
+   '✅ Respuesta óptima. Autonomía en el aprendizaje + adaptabilidad + orientación a resultados. Buscar soluciones propias ante un cambio es el comportamiento más valorado.',
+   '❌ Resistencia al cambio. Seguir con métodos anteriores puede generar errores e incompatibilidades. Muy penalizado en organizaciones en transformación digital.',
+   '⚠️ Reportar la dificultad es válido, pero hacerlo antes de intentar resolver por cuenta propia proyecta baja autonomía. El evaluador prefiere que primero busques soluciones.'
+ ],
+ competenciaEval:'Adaptabilidad · Autonomía · Apertura al aprendizaje'},
+
+{id:47, tipo:'situacional', bloque:'Juicio Situacional · Orientación a resultados',
+ competencia:'Gestión del tiempo y prioridades',
+ caso:'En una misma semana, tiene tres tareas urgentes: preparar un informe para rectoría (prioridad alta), atender un proceso de contratación con fecha límite (prioridad media), y organizar los archivos del área (tarea rutinaria).',
+ pregunta:'¿Cómo organiza su semana?',
+ opciones:[
+   'Trabaja en las tres tareas de manera simultánea para avanzar en todo.',
+   'Prioriza el informe de rectoría, gestiona el proceso de contratación en paralelo, y deja los archivos para cuando tenga tiempo libre.',
+   'Completa primero la tarea más sencilla (archivos) para despejar la mente y luego se enfoca en las complejas.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '⚠️ Multitarea puede reducir la calidad de todas las tareas. Aunque es comprensible, no es la estrategia óptima para tareas de alta complejidad.',
+   '✅ Respuesta óptima. Priorización por impacto + gestión eficiente. Este es el comportamiento que describe a un analista o profesional administrativo de alto desempeño.',
+   '❌ Empezar por lo más fácil (gestión del ego) en lugar de lo más importante es un sesgo cognitivo documentado. El evaluador detecta que no priorizas por impacto.'
+ ],
+ competenciaEval:'Orientación a resultados · Gestión del tiempo · Responsabilidad'},
+
+{id:48, tipo:'situacional', bloque:'Juicio Situacional · Comunicación',
+ competencia:'Comunicación asertiva',
+ caso:'En una reunión, su jefe propone una estrategia que usted considera incorrecta basándose en información que tiene y que el jefe no conoce.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'No dice nada en la reunión para respetar la jerarquía y espera a ver si el jefe se da cuenta solo.',
+   'Solicita la palabra respetuosamente, presenta la información que tiene y explica su posición con argumentos.',
+   'Después de la reunión, comenta con compañeros que la decisión del jefe está equivocada.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '❌ Silencio que perjudica al equipo. Callar información relevante por respeto jerárquico es bajo en asertividad y puede llevar a decisiones incorrectas.',
+   '✅ Respuesta óptima. Asertividad respetuosa con argumentos. Este comportamiento define al servidor público que aporta valor: no solo obedece, sino que contribuye con criterio.',
+   '❌ Criticar fuera de la reunión sin haber actuado dentro es deshonestidad e hipocresía. Muy penalizado en evaluaciones de integridad y habilidades sociales.'
+ ],
+ competenciaEval:'Comunicación asertiva · Transparencia · Trabajo en equipo'},
+
+{id:49, tipo:'situacional', bloque:'Juicio Situacional · Compromiso',
+ competencia:'Compromiso institucional',
+ caso:'La jefatura pide voluntarios para cubrir un evento institucional importante de Univalle que cae en un sábado. No es obligatorio y no hay compensación inmediata.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'No se ofrece, ya que no es obligatorio y no hay compensación.',
+   'Se ofrece como voluntario porque valora el impacto del evento para la institución y su comunidad.',
+   'Pregunta si habrá compensación antes de decidir si se ofrece o no.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '⚠️ Es una posición válida y legal, pero proyecta bajo compromiso institucional. En un concurso de méritos, los evaluadores valoran el compromiso más allá del mínimo.',
+   '✅ Respuesta óptima. Compromiso genuino con la institución + motivación intrínseca. Este comportamiento diferencia a quienes hacen carrera en Univalle de quienes solo cumplen.','⚠️ Condicionar el compromiso a la compensación proyecta motivación exclusivamente extrínseca. Penaliza en evaluaciones de compromiso institucional.'
+ ],
+ competenciaEval:'Compromiso con la organización · Motivación · Orientación a resultados'},
+
+{id:50, tipo:'situacional', bloque:'Juicio Situacional · Trabajo en equipo',
+ competencia:'Retroalimentación constructiva',
+ caso:'Usted nota que un compañero de trabajo comete el mismo tipo de error recurrentemente en sus informes, lo que genera reprocesos para todo el equipo.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'Habla con el compañero de manera privada y empática, señalando el patrón de error y ofreciendo ayuda para mejorar.',
+   'Reporta el problema directamente al jefe para que lo corrija.',
+   'No dice nada para no afectar la relación con el compañero.'
+ ],
+ correcta:0,
+ feedbacks:[
+   '✅ Respuesta óptima. Retroalimentación entre pares + empatía + orientación a resultados colectivos. Resolver primero a nivel de equipo antes de escalar es la práctica más valorada.',
+   '⚠️ Escalar directamente omite el diálogo entre pares. Es correcto, pero puede verse como falta de habilidades interpersonales y disposición a resolver directamente.',
+   '❌ Silencio que perpetúa el problema y perjudica al equipo. Bajo en trabajo en equipo y orientación a resultados. Penalizado.'
+ ],
+ competenciaEval:'Habilidades sociales · Trabajo en equipo · Comunicación'},
+
+{id:51, tipo:'situacional', bloque:'Juicio Situacional · Innovación',
+ competencia:'Mejora de procesos',
+ caso:'Usted identifica que un proceso administrativo que lleva años haciéndose de la misma manera puede mejorarse con una herramienta digital disponible gratuitamente, ahorrando tiempo y errores.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'Implementa el cambio directamente en su trabajo sin consultar a nadie para no generar burocracia.',
+   'Documenta la propuesta de mejora, evalúa el impacto, y la presenta formalmente a su jefe con argumentos.',
+   'Espera a que alguien con más autoridad proponga el cambio.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '⚠️ La iniciativa es positiva, pero actuar sin consultar en procesos compartidos puede generar inconsistencias y no garantiza que la mejora se institucionalice.',
+   '✅ Respuesta óptima. Innovación + responsabilidad institucional. Documentar, evaluar y proponer formalmente garantiza que la mejora sea adoptada y reconocida. Este es el proceso correcto.',
+   '❌ Pasividad. Si tienes la solución y esperas a que otro la proponga, estás perdiendo la oportunidad de agregar valor. Muy penalizado en cargos con autonomía.'
+ ],
+ competenciaEval:'Apertura · Orientación a resultados · Responsabilidad'},
+
+{id:52, tipo:'situacional', bloque:'Juicio Situacional · Integridad',
+ competencia:'Uso de información institucional',
+ caso:'Un excompañero que ahora trabaja en otra entidad le pide que le comparta información interna de Univalle que no es pública, argumentando que "es para un trabajo académico".',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'Le comparte la información porque confía en él y la finalidad parece legítima.',
+   'Le explica que no puede compartir información interna sin autorización y lo orienta sobre cómo solicitarla por canales formales.',
+   'Le pide que haga la solicitud por escrito y decide solo si compartirla o no.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '❌ Violación de confidencialidad institucional. La confianza personal no autoriza compartir información interna. Muy penalizado en el sector público.',
+   '✅ Respuesta óptima. Protección de la información + orientación al procedimiento formal + integridad. Este es el comportamiento correcto incluso con personas de confianza.',
+   '⚠️ Mejor que compartir directamente, pero decidir solo sin procedimiento claro puede llevar a un error. El proceso correcto es siempre redirigir a canales formales de solicitud.'
+ ],
+ competenciaEval:'Integridad · Transparencia · Compromiso institucional'},
+
+{id:53, tipo:'situacional', bloque:'Juicio Situacional · Liderazgo',
+ competencia:'Liderazgo en crisis',
+ caso:'Durante un evento universitario importante que usted está coordinando, falla el sistema de registro y hay una fila creciente de asistentes molestos. Su jefe no está disponible.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'Espera que alguien de tecnología llegue para resolver el problema técnico.',
+   'Toma el control: informa a los asistentes del problema, implementa registro manual temporal, y coordina con el equipo para resolver el fallo.',
+   'Cancela el evento hasta que el sistema esté funcionando.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '⚠️ Esperar al soporte técnico sin tomar ninguna acción deja el problema sin gestión. La inacción ante una crisis proyecta bajo liderazgo situacional.',
+   '✅ Respuesta óptima. Liderazgo situacional + orientación a resultados + comunicación efectiva. Actuar en ausencia del jefe con criterio y calma es exactamente lo que define a un líder emergente.',
+   '❌ Cancelar un evento universitario importante genera un daño mayor. La respuesta más extrema y penalizada.'
+ ],
+ competenciaEval:'Liderazgo · Orientación a resultados · Comunicación'},
+
+{id:54, tipo:'situacional', bloque:'Juicio Situacional · Aprendizaje continuo',
+ competencia:'Aprendizaje en el error',
+ caso:'Usted cometió un error en un informe que fue enviado a la dirección. El error fue detectado por su jefe antes de generar consecuencias graves.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'Se disculpa con su jefe, corrige el error inmediatamente y analiza qué causó el fallo para evitarlo en el futuro.',
+   'Se disculpa, corrige el error, pero no analiza la causa para no seguir pensando en ello.',
+   'Minimiza el error ante su jefe argumentando que no era tan grave.'
+ ],
+ correcta:0,
+ feedbacks:[
+   '✅ Respuesta óptima. Accountability + aprendizaje del error. El ciclo completo: reconocer, corregir, y aprender. Este comportamiento define el crecimiento profesional continuo.',
+   '⚠️ Corregir sin analizar la causa condena a repetir el mismo error. Incompleto. El aprendizaje del fallo es tan importante como la corrección.',
+   '❌ Minimizar un error ante el jefe es deshonestidad. Viola la transparencia y el accountability. Muy penalizado.'
+ ],
+ competenciaEval:'Responsabilidad · Transparencia · Aprendizaje continuo'},
+
+{id:55, tipo:'situacional', bloque:'Juicio Situacional · Servicio',
+ competencia:'Servicio más allá del protocolo',
+ caso:'Un usuario llega a su oficina 5 minutos antes del cierre con una necesidad urgente que requiere aproximadamente 20 minutos de atención.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'Le atiende aunque implique salir un poco más tarde, dado que la situación del usuario es urgente.',
+   'Le informa que el horario de atención ya terminó y que debe regresar mañana.',
+   'Le atiende solo por 5 minutos y le dice que lo demás debe esperar a mañana.'
+ ],
+ correcta:0,
+ feedbacks:[
+   '✅ Respuesta óptima. Orientación al ciudadano por encima del procedimiento cuando hay urgencia real. Este comportamiento define la vocación de servicio público.',
+   '❌ Aplicación rígida del protocolo sin considerar la urgencia. Viola el espíritu de la orientación al ciudadano. Penalizado.',
+   '⚠️ Mejor que cerrar, pero la atención incompleta puede frustrar más al usuario. Si la situación es urgente, el compromiso total es lo esperado.'
+ ],
+ competenciaEval:'Orientación al usuario · Empatía · Compromiso'},
+
+{id:56, tipo:'situacional', bloque:'Juicio Situacional · Normas',
+ competencia:'Cumplimiento normativo',
+ caso:'Un directivo de alto nivel le pide verbalmente que procese un trámite sin los documentos completos "por excepción, porque es urgente", prometiendo que los documentos llegarán después.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'Procesa el trámite porque es un directivo y seguramente tiene buenas razones.',
+   'Explica respetuosamente que no puede procesar el trámite sin documentación completa según la normativa, y ofrece acelerar el proceso en cuanto lleguen los documentos.',
+   'Procesa el trámite pero guarda un registro de la solicitud verbal por si hay problemas después.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '❌ Ceder a la presión jerárquica para saltarse la normativa. Esto configura un riesgo legal e institucional, y viola el compromiso con el procedimiento. La jerarquía no autoriza saltarse la ley.',
+   '✅ Respuesta óptima. Cumplimiento normativo + asertividad + orientación al resultado. Respetar la norma ante presión jerárquica es uno de los comportamientos más valorados en auditorías y evaluaciones del sector público.',
+   '⚠️ Guarda el registro pero igual viola la norma. La documentación protege parcialmente, pero el acto en sí es incorrecto. Penalizado.'
+ ],
+ competenciaEval:'Integridad · Transparencia · Asertividad'},
+
+{id:57, tipo:'situacional', bloque:'Juicio Situacional · Eficiencia',
+ competencia:'Gestión de procesos',
+ caso:'Usted es el único que sabe cómo realizar un proceso crítico en su área. Cuando se ausenta, el proceso se detiene completamente.',
+ pregunta:'¿Qué hace usted proactivamente?',
+ opciones:[
+   'Documenta el proceso paso a paso y capacita a otro compañero para que pueda realizarlo en su ausencia.',
+   'No hace nada al respecto porque eso garantiza su necesidad en el equipo.',
+   'Espera a que la jefatura identifique el problema y tome medidas.'
+ ],
+ correcta:0,
+ feedbacks:[
+   '✅ Respuesta óptima. Responsabilidad institucional + trabajo en equipo + visión de continuidad. Documentar y transferir conocimiento es un comportamiento maduro y muy valorado en organizaciones que aprenden.',
+   '❌ Retener información para asegurar la propia posición es una práctica disfuncional que perjudica a la institución. Viola el espíritu del servicio público. Muy penalizado.',
+   '⚠️ Pasivo. Esperar que la jefatura identifique el problema sin actuar proactivamente es bajo en iniciativa. El evaluador prefiere que anticipes los problemas.'
+ ],
+ competenciaEval:'Responsabilidad · Trabajo en equipo · Compromiso institucional'},
+
+{id:58, tipo:'situacional', bloque:'Juicio Situacional · Diversidad',
+ competencia:'Inclusión y respeto',
+ caso:'Un compañero hace comentarios inapropiados sobre otro colega basados en su género o apariencia. Usted lo presencia.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'No interviene porque no quiere crear un conflicto y considera que no es su problema.',
+   'Habla con el compañero de manera directa pero privada, señalando que esos comentarios son inapropiados y pueden afectar el clima laboral.',
+   'Reporta inmediatamente el hecho a Recursos Humanos sin hablar primero con el compañero.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '❌ Silencio cómplice. No intervenir ante conductas inapropiadas es tolerar el daño al clima laboral y a la dignidad de los compañeros. Viola los valores institucionales.',
+   '✅ Respuesta óptima. Intervención directa + respetuosa + privada. Dar la oportunidad de corregir antes de escalar es el abordaje más maduro. Muestra liderazgo informal y responsabilidad ética.',
+   '⚠️ Reportar directamente sin hablar primero puede escalar innecesariamente. Es una opción válida si el comportamiento es grave o reincidente, pero como primera respuesta puede proyectar falta de habilidades interpersonales.'
+ ],
+ competenciaEval:'Habilidades sociales · Integridad · Respeto por la diversidad'},
+
+{id:59, tipo:'situacional', bloque:'Juicio Situacional · Calidad',
+ competencia:'Estándares de calidad',
+ caso:'Tiene un plazo muy justo para entregar un informe. Puede entregarlo a tiempo si reduce la profundidad del análisis, o entregarlo un poco tarde con análisis completo.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'Entrega a tiempo con el análisis reducido sin comunicar nada.',
+   'Comunica a tiempo a su jefe la situación, propone las dos opciones, y actúa según la decisión acordada.',
+   'Entrega tarde sin avisar, justificando que la calidad es lo más importante.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '⚠️ Cumplir el plazo sin informar la reducción de calidad es una forma de no transparentar la situación. El evaluador valora que comuniques las restricciones.',
+   '✅ Respuesta óptima. Comunicación + transparencia + decisión compartida. Informar la restricción y decidir con el jefe es el comportamiento más maduro y profesional.',
+   '❌ Entregar tarde sin avisar viola el compromiso con el plazo y la transparencia. Aunque la calidad importa, decidir unilateralmente sin comunicar es irresponsable.'
+ ],
+ competenciaEval:'Comunicación · Transparencia · Calidad'},
+
+{id:60, tipo:'situacional', bloque:'Juicio Situacional · Aprendizaje',
+ competencia:'Mentoring y conocimiento compartido',
+ caso:'Un compañero recién llegado al área comete errores básicos porque no fue bien inducido. Usted tiene la experiencia pero mucha carga de trabajo.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'No hace nada porque tiene suficiente trabajo propio y la inducción era responsabilidad de la jefatura.',
+   'Busca un momento para orientarlo brevemente, comparte recursos clave y le dice que puede consultarle cuando tenga dudas.',
+   'Reporta a la jefatura que el nuevo compañero no fue bien inducido.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '⚠️ Enfocarse solo en el propio trabajo es comprensible, pero ignorar a un compañero que falla proyecta bajo espíritu de equipo.',
+   '✅ Respuesta óptima. Apoyo entre pares + eficiencia del equipo. Invertir un poco de tiempo en orientar al nuevo compañero beneficia a todo el equipo a largo plazo. Muestra liderazgo informal.',
+   '⚠️ Reportar sin actuar es válido, pero proyecta falta de iniciativa para resolver el problema directamente antes de escalar.'
+ ],
+ competenciaEval:'Trabajo en equipo · Liderazgo · Compromiso'},
+
+{id:61, tipo:'situacional', bloque:'Juicio Situacional · Resiliencia',
+ competencia:'Resiliencia ante la adversidad',
+ caso:'Un proyecto en el que trabajó varios meses es cancelado por decisión directiva por razones de presupuesto. Usted sentía gran compromiso con ese proyecto.',
+ pregunta:'¿Cómo reacciona?',
+ opciones:[
+   'Acepta la decisión, se toma un tiempo para procesar la frustración, y redirige su energía a las nuevas prioridades institucionales.',
+   'Expresa públicamente su desacuerdo con la decisión y se niega a comprometerse con nuevos proyectos por un tiempo.',
+   'Acepta la decisión sin ninguna reacción para evitar ser visto como problemático.'
+ ],
+ correcta:0,
+ feedbacks:[
+   '✅ Respuesta óptima. Resiliencia + profesionalismo + adaptabilidad. Procesar la frustración de manera sana y redirigirse hacia nuevas metas es el comportamiento de un profesional maduro y resiliente.',
+   '❌ Protesta pública y desenganche. Proyecta bajo profesionalismo y poca capacidad de adaptación. Muy penalizado en instituciones con estructuras de decisión jerárquica.',
+   '⚠️ La aceptación sin procesamiento puede enmascarar frustración que eventualmente afecta el desempeño. El 5 es más auténtico: acepta y procesa.'
+ ],
+ competenciaEval:'Estabilidad emocional · Adaptabilidad · Compromiso'},
+
+{id:62, tipo:'situacional', bloque:'Juicio Situacional · Normas',
+ competencia:'Procedimiento ante irregularidades',
+ caso:'Descubre que un proceso de contratación en su área tiene indicios de irregularidad, pero la persona involucrada es un compañero con quien tiene buena relación.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'Habla primero con el compañero para darle la oportunidad de explicar o corregir, y si no hay solución, lo reporta.',
+   'Reporta directamente la situación a los canales de control sin hablar con el compañero.',
+   'No hace nada para proteger la relación y espera a que alguien más lo descubra.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '⚠️ La intención es buena, pero en temas de irregularidades de contratación, hablar primero puede comprometer la evidencia y al propio denunciante. Lo correcto es el canal formal.',
+   '✅ Respuesta óptima. Reportar directamente a los canales de control es el comportamiento correcto en irregularidades de contratación. La relación personal no puede superar la obligación ética e institucional.',
+   '❌ Omisión de una irregularidad conocida. Configura complicidad pasiva. Viola la transparencia y el compromiso institucional. Eliminatorio.'
+   ],
+ competenciaEval:'Integridad · Transparencia · Ética pública'},
+
+{id:63, tipo:'situacional', bloque:'Juicio Situacional · Comunicación',
+ competencia:'Comunicación difícil',
+ caso:'Debe informarle a un usuario que su solicitud fue negada por incumplimiento de requisitos. El usuario está muy esperanzado con el resultado.',
+ pregunta:'¿Cómo comunica la decisión?',
+ opciones:[
+   'Le comunica la negativa por correo electrónico para evitar la reacción emocional del usuario.',
+   'Lo atiende personalmente o por llamada, explica con claridad y empatía los motivos, y le orienta sobre posibles alternativas o recursos que puede interponer.',
+   'Le dice que la decisión no dependió de usted para evitar su molestia.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '⚠️ El correo protege emocionalmente al servidor pero puede dejar al usuario sin comprensión ni acompañamiento. En el sector público la comunicación directa y empática es preferible.',
+   '✅ Respuesta óptima. Comunicación empática + clara + orientadora. Informar una mala noticia con respeto y dar alternativas es la esencia del servicio público de calidad.',
+   '❌ Evadir la responsabilidad de la decisión con el usuario es deshonestidad comunicativa. Viola la transparencia y daña la confianza institucional.'
+ ],
+ competenciaEval:'Comunicación · Empatía · Orientación al usuario'},
+
+{id:64, tipo:'situacional', bloque:'Juicio Situacional · Trabajo en equipo',
+ competencia:'Integración de diversidad de opiniones',
+ caso:'En una reunión de equipo, la mayoría apoya una decisión con la que usted tiene reservas técnicas fundamentadas. La decisión debe tomarse hoy.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'Presenta sus reservas con argumentos técnicos, y si la mayoría mantiene la decisión, la apoya y trabaja para que funcione lo mejor posible.',
+   'Se abstiene de opinar para no ser el único que se opone.',
+   'Bloquea la decisión hasta que sus reservas sean completamente resueltas.'
+ ],
+ correcta:0,
+ feedbacks:[
+   '✅ Respuesta óptima. Asertividad + compromiso con el equipo. Decir lo que piensas con argumentos y luego comprometerte con la decisión colectiva es el comportamiento más maduro: "disagree and commit".',
+   '❌ Silencio por presión social. Callar tus reservas técnicas por miedo a ser minoría es bajo en asertividad y puede llevar a errores evitables.',
+   '⚠️ Bloquear una decisión cuando hay consenso y urgencia puede proyectar rigidez y falta de capacidad para trabajar en equipo.'
+ ],
+ competenciaEval:'Comunicación · Trabajo en equipo · Asertividad'},
+
+{id:65, tipo:'situacional', bloque:'Juicio Situacional · Autodesarrollo',
+ competencia:'Retroalimentación de desempeño',
+ caso:'En su evaluación de desempeño, su jefe señala una debilidad técnica que usted no era consciente de tener.',
+ pregunta:'¿Cómo reacciona?',
+ opciones:[
+   'Se molesta internamente pero no lo expresa, y al salir de la reunión descarta la retroalimentación.',
+   'Escucha activamente, pide ejemplos concretos para entender mejor, y propone un plan de mejora.',
+   'Acepta la retroalimentación sin cuestionarla, aunque no esté de acuerdo con ella.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '❌ Rechazar la retroalimentación internamente bloquea el aprendizaje. Bajo en autoconciencia y crecimiento profesional.',
+   '✅ Respuesta óptima. Escucha activa + autoconciencia + plan de mejora. Pedir ejemplos y proponer acción demuestra madurez profesional y orientación al desarrollo.',
+   '⚠️ Aceptar sin comprender ni actuar es pasividad. La retroalimentación tiene valor solo si genera comprensión y cambio.'
+ ],
+ competenciaEval:'Autoconciencia · Aprendizaje continuo · Adaptabilidad'},
+
+{id:66, tipo:'situacional', bloque:'Juicio Situacional · Gestión',
+ competencia:'Manejo de solicitudes simultáneas',
+ caso:'Tres personas distintas (un colega, un directivo y un usuario externo) le piden su atención simultáneamente con asuntos de diferentes niveles de urgencia.',
+ pregunta:'¿Cómo responde?',
+ opciones:[
+   'Atiende primero al directivo por jerarquía, independientemente de la urgencia.',
+   'Evalúa rápidamente el nivel de urgencia real de cada solicitud, comunica a cada persona cuándo les atenderá, y gestiona según la urgencia e impacto.',
+   'Atiende primero al usuario externo porque los usuarios siempre tienen prioridad.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '⚠️ La jerarquía no define la urgencia real. Atender siempre al más jerárquico puede dejar sin atención situaciones críticas.',
+   '✅ Respuesta óptima. Priorización por impacto + comunicación clara. Evaluar urgencia, comunicar tiempos y gestionar con criterio es el comportamiento de un profesional administrativo de alto nivel.',
+   '⚠️ El usuario externo no siempre tiene prioridad sobre todo. Depende del impacto y urgencia reales. La regla fija puede llevar a errores de priorización.'
+ ],
+ competenciaEval:'Orientación a resultados · Comunicación · Responsabilidad'},
+
+{id:67, tipo:'situacional', bloque:'Juicio Situacional · Creatividad',
+ competencia:'Propuesta de soluciones creativas',
+ caso:'Su área tiene un problema recurrente que ya fue reportado muchas veces sin solución. Usted identifica una solución simple que nadie ha intentado.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'Espera a que alguien con más autoridad proponga soluciones, ya que el problema lleva tiempo sin resolverse.',
+   'Documenta su propuesta, la valida con un compañero de confianza, y la presenta a su jefe de manera formal.',
+   'Implementa la solución directamente sin decirle a nadie para demostrar resultados.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '❌ Pasividad ante un problema conocido. Si tienes la solución y esperas, el problema continúa. Bajo en iniciativa y orientación a resultados.',
+   '✅ Respuesta óptima. Innovación + responsabilidad institucional. Validar y proponer formalmente garantiza que la solución sea correcta y se institucionalice de manera sostenible.',
+   '⚠️ Implementar sin consultar puede generar inconsistencias o efectos no previstos en otros procesos. La iniciativa es positiva, pero el proceso debe ser participativo.'
+ ],
+ competenciaEval:'Apertura · Orientación a resultados · Responsabilidad'},
+
+{id:68, tipo:'situacional', bloque:'Juicio Situacional · Bienestar',
+ competencia:'Cuidado del bienestar propio y del equipo',
+ caso:'Lleva varias semanas con una carga de trabajo que excede notablemente sus capacidades y empieza a afectar su salud y la calidad de su trabajo.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'Sigue adelante sin decir nada para no parecer incapaz.',
+   'Habla con su jefe de manera objetiva, presenta datos de la carga, y propone juntos una solución (redistribución, priorización, o apoyo temporal).',
+   'Baja el ritmo de trabajo sin comunicarlo para recuperarse.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '❌ Silencio que daña la salud y la calidad. Además, puede llevar a un deterioro del desempeño sin que la organización pueda apoyar. Bajo en autogestión.',
+   '✅ Respuesta óptima. Comunicación asertiva + datos + propuesta de solución. Hablar con el jefe con argumentos objetivos y proponer soluciones proyecta madurez profesional y responsabilidad.',
+   '⚠️ Bajar el ritmo sin comunicarlo puede verse como bajo desempeño o falta de compromiso. La comunicación previa es fundamental.'
+ ],
+ competenciaEval:'Comunicación · Autonomía · Responsabilidad'},
+
+{id:69, tipo:'situacional', bloque:'Juicio Situacional · Ética',
+ competencia:'Uso adecuado del tiempo laboral',
+ caso:'Tiene un período de baja carga de trabajo en el que no tiene tareas asignadas. Sus compañeros usan ese tiempo para asuntos personales.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'También aprovecha el tiempo para asuntos personales, ya que no tiene tareas asignadas.',
+   'Busca activamente en qué puede contribuir: pendientes del área, documentación, o apoyo a compañeros.',
+   'Espera que su jefe le asigne nuevas tareas y mientras tanto descansa.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '⚠️ Aunque es comprensible cuando no hay tareas asignadas, proyecta bajo compromiso y orientación a resultados. En un concurso de méritos, esta respuesta no diferencia.',
+   '✅ Respuesta óptima. Proactividad + compromiso institucional + orientación a resultados. Usar el tiempo libre para aportar valor diferencia a quienes hacen carrera de quienes simplemente cumplen.',
+   '⚠️ Esperar instrucciones pasivamente en tiempo libre proyecta bajo nivel de iniciativa. El evaluador valora que no esperes que te digan qué hacer.'
+ ],
+ competenciaEval:'Compromiso · Orientación a resultados · Proactividad'},
+
+{id:70, tipo:'situacional', bloque:'Juicio Situacional · Normas',
+ competencia:'Cumplimiento ante presión externa',
+ caso:'Un usuario molesto amenaza con quejarse ante la Rectoría si usted no le da una respuesta favorable a su solicitud, aunque la solicitud no cumple los requisitos.',
+ pregunta:'¿Cómo responde?',
+ opciones:[
+   'Cede parcialmente ante la presión para evitar la queja formal.',
+   'Mantiene la posición institucional correcta, explica con claridad y empatía los motivos del incumplimiento de requisitos, e informa al usuario de los mecanismos de reclamación que tiene.',
+   'Evita el conflicto diciéndole que "lo revisará" y luego no hace nada.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '❌ Ceder ante amenazas viola la equidad y la integridad. Si le das a este usuario lo que no le corresponde, estás siendo injusto con quienes cumplen los requisitos. Muy penalizado.',
+   '✅ Respuesta óptima. Firmeza institucional + empatía + información de canales de reclamación. Mantener la posición con respeto y dar alternativas legítimas al usuario es el comportamiento ejemplar del servidor público.',
+   '❌ Evasión. Decir que "lo revisará" sin hacer nada es mentira y viola la transparencia. Genera falsa esperanza y desconfianza institucional.'
+ ],
+ competenciaEval:'Integridad · Comunicación · Orientación al usuario'},
+
+{id:71, tipo:'situacional', bloque:'Juicio Situacional · Equipo',
+ competencia:'Integración de nuevo compañero',
+ caso:'Llega un compañero nuevo a su equipo que tiene una forma de trabajar muy diferente a la cultura del grupo.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'No hace nada especial. El compañero debe adaptarse solo al equipo.',
+   'Toma la iniciativa de presentarle la cultura del área, explicarle las normas informales y acompañarle en sus primeras semanas.',
+   'Se queja al jefe sobre las diferencias en la forma de trabajar del nuevo compañero.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '⚠️ Dejar que se adapte solo puede generar fricciones innecesarias. Es válido, pero bajo en habilidades sociales y espíritu de equipo.',
+   '✅ Respuesta óptima. Integración activa + liderazgo informal + trabajo en equipo. Acoger al nuevo compañero con orientación facilita la integración y mejora el equipo.',
+   '❌ Quejarse al jefe antes de dar oportunidad de adaptación es bajo en tolerancia y habilidades sociales. Penalizado.'
+ ],
+ competenciaEval:'Trabajo en equipo · Habilidades sociales · Adaptabilidad'},
+
+{id:72, tipo:'situacional', bloque:'Juicio Situacional · Calidad',
+ competencia:'Estándares en condiciones adversas',
+ caso:'Tiene que entregar un trabajo de alta calidad, pero las herramientas que normalmente usa no están disponibles por mantenimiento.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'Entrega el trabajo con menor calidad explicando que no tenía las herramientas.',
+   'Busca herramientas alternativas, adapta su proceso y entrega el trabajo manteniendo los estándares de calidad.',
+   'Pospone la entrega hasta que las herramientas estén disponibles.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '⚠️ Entregar calidad reducida por falta de herramientas puede ser válido si se comunica, pero antes de llegar a eso el evaluador espera que hayas buscado alternativas.',
+   '✅ Respuesta óptima. Adaptabilidad + orientación a resultados + calidad. Buscar alternativas para mantener estándares ante obstáculos es la actitud de un profesional resiliente.',
+   '⚠️ Posponer sin buscar alternativas proyecta rigidez y baja autonomía. Si el plazo importa, hay que buscar la manera de cumplir.'
+ ],
+ competenciaEval:'Adaptabilidad · Orientación a resultados · Calidad'},
+
+{id:73, tipo:'situacional', bloque:'Juicio Situacional · Honestidad',
+ competencia:'Honestidad sobre las propias capacidades',
+ caso:'Le asignan una tarea que requiere conocimientos técnicos que usted no tiene actualmente.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'Acepta la tarea sin mencionar la brecha de conocimiento y trata de resolverla como pueda.',
+   'Informa honestamente la brecha de conocimiento, propone un plan para adquirirlo o sugiere trabajarlo con alguien que lo tenga, y se compromete a aprender.',
+   'Se niega a la tarea argumentando que no es su área de competencia.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '⚠️ Aceptar sin informar puede llevar a errores en una tarea crítica. La honestidad sobre las brechas es más valiosa que el aparentar.',
+   '✅ Respuesta óptima. Honestidad + plan de acción + compromiso de aprendizaje. Informar la brecha con una propuesta de solución es el comportamiento más maduro y valorado.',
+   '❌ Negarse a la tarea sin proponer alternativas proyecta rigidez y falta de disposición al aprendizaje. Penaliza en entornos que valoran la versatilidad.'
+ ],
+ competenciaEval:'Transparencia · Aprendizaje continuo · Responsabilidad'},
+
+{id:74, tipo:'situacional', bloque:'Juicio Situacional · Impacto',
+ competencia:'Orientación al impacto colectivo',
+ caso:'Tiene la oportunidad de implementar un cambio en su proceso que le beneficia a usted pero genera trabajo adicional a otros miembros del equipo.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'Implementa el cambio sin consultar porque le beneficia en su eficiencia.',
+   'Consulta con el equipo antes de implementarlo, evalúa el impacto colectivo, y busca una solución que beneficie a todos.',
+   'Decide no implementar el cambio para no afectar a los demás.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '❌ Implementar cambios que afectan a otros sin consultar proyecta falta de visión colectiva y habilidades de trabajo en equipo.',
+   '✅ Respuesta óptima. Visión sistémica + trabajo en equipo + orientación al impacto colectivo. Buscar soluciones que beneficien a todos es el comportamiento de un colaborador maduro.',
+   '⚠️ No implementar por no afectar a otros es excesivamente conservador. La solución es buscar cómo beneficiarse sin perjudicar, no renunciar a la mejora.'
+ ],
+ competenciaEval:'Trabajo en equipo · Comunicación · Orientación a resultados'},
+
+{id:75, tipo:'situacional', bloque:'Juicio Situacional · Presión',
+ competencia:'Desempeño bajo evaluación',
+ caso:'Sabe que está siendo evaluado de manera formal por su jefe durante una semana de observación.',
+ pregunta:'¿Cómo se comporta?',
+ opciones:[
+   'Se comporta exactamente igual que siempre, ya que sus hábitos de trabajo son consistentes.',
+   'Se esfuerza más de lo habitual durante esa semana para causar buena impresión.',
+   'Se siente nervioso y su desempeño baja por la presión de ser observado.'
+ ],
+ correcta:0,
+ feedbacks:[
+   '✅ Respuesta óptima. Consistencia + integridad + estabilidad emocional. El comportamiento consistente bajo observación es el indicador más confiable de perfil real. Las evaluaciones están diseñadas precisamente para detectar esto.',
+   '⚠️ Esforzarse más durante la evaluación puede parecer sincero, pero proyecta que tu desempeño normal es menor. Las evaluaciones detectan esta inconsistencia.',
+   '❌ Desempeño que baja bajo observación proyecta alta ansiedad de evaluación y baja estabilidad emocional. Penaliza.'
+ ],
+ competenciaEval:'Estabilidad emocional · Integridad · Responsabilidad'},
+
+{id:76, tipo:'situacional', bloque:'Juicio Situacional · Jerarquía',
+ competencia:'Relación con la autoridad',
+ caso:'Su jefe le asigna una tarea con un método específico que usted considera menos eficiente que otro que conoce.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'Hace la tarea con el método más eficiente que conoce sin decírselo al jefe.',
+   'Hace la tarea como el jefe indicó, pero en un momento apropiado le comparte su método alternativo con argumentos para consideración futura.',
+   'Le dice al jefe que su método es mejor y se niega a usar el que le indicó.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '⚠️ Actuar diferente a lo indicado sin informar puede crear problemas de coordinación y proyecta falta de respeto al proceso acordado.',
+   '✅ Respuesta óptima. Cumplir + compartir el criterio en el momento apropiado. Este es el equilibrio entre respeto a la autoridad y aporte de valor propio. "Disagree and commit" con retroalimentación.',
+   '❌ Negarse a seguir la indicación del jefe proyecta rigidez y falta de trabajo en equipo jerárquico. Penaliza.'
+ ],
+ competenciaEval:'Comunicación · Trabajo en equipo · Adaptabilidad'},
+
+{id:77, tipo:'situacional', bloque:'Juicio Situacional · Impacto social',
+ competencia:'Responsabilidad social en el cargo',
+ caso:'Una decisión administrativa que debe procesar beneficia claramente a un grupo pequeño pero tiene un impacto negativo en un grupo mayor de usuarios.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'Procesa la decisión sin cuestionar porque es su función seguir las instrucciones.',
+   'Señala a su jefe el potencial impacto en la comunidad más amplia antes de procesar, para que se tome una decisión informada.',
+   'Se niega a procesar la decisión hasta que se cambie.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '⚠️ Ejecutar sin informar el impacto social puede comprometer el rol de servicio público de la institución. La ejecución ciega tiene riesgos.',
+   '✅ Respuesta óptima. Alertar al decisor sobre el impacto antes de ejecutar es responsabilidad de todo servidor público. No decides, pero sí informas el contexto completo.',
+   '⚠️ Negarse sin autoridad para hacerlo puede ser visto como insubordinación. Lo correcto es alertar e informar, no bloquear unilateralmente.'
+ ],
+ competenciaEval:'Integridad · Transparencia · Orientación al usuario'},
+
+{id:78, tipo:'situacional', bloque:'Juicio Situacional · Reconocimiento',
+ competencia:'Honestidad sobre los propios logros',
+ caso:'Un proyecto que usted lideró fue un éxito. Su jefe le atribuye todo el mérito públicamente, pero el resultado fue producto del trabajo conjunto del equipo.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'Acepta el reconocimiento en silencio porque en realidad usted lideró el proceso.',
+   'Aprovecha el momento para reconocer públicamente la contribución del equipo.',
+   'Le dice a su jefe en privado que fue trabajo de todos, pero no dice nada públicamente.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '⚠️ Aceptar el reconocimiento exclusivo cuando fue un esfuerzo colectivo puede dañar la motivación y confianza del equipo, aunque el silencio sea comprensible.',
+   '✅ Respuesta óptima. Honestidad + reconocimiento del equipo + liderazgo con integridad. Compartir el mérito públicamente construye cultura de confianza y proyecta madurez de liderazgo.',
+   '⚠️ Reconocer en privado pero no en público deja al equipo sin el reconocimiento que merece. Incompleto.'
+ ],
+ competenciaEval:'Integridad · Liderazgo · Habilidades sociales'},
+
+{id:79, tipo:'situacional', bloque:'Juicio Situacional · Autogestión',
+ competencia:'Gestión autónoma sin supervisión',
+ caso:'Su jefe va a estar ausente por una semana. No dejó instrucciones detalladas para todos los casos que puedan presentarse.',
+ pregunta:'¿Cómo gestiona la semana?',
+ opciones:[
+   'Toma decisiones sobre los casos que se presentan usando su criterio y documentando las acciones para informar al jefe al regresar.',
+   'Espera que el jefe se reporte para consultar cada decisión.',
+   'Solo atiende los casos que tienen un procedimiento completamente definido y deja los demás pendientes.'
+ ],
+ correcta:0,
+ feedbacks:[
+   '✅ Respuesta óptima. Autonomía + responsabilidad + comunicación diferida. Actuar con criterio, documentar y reportar al regresar es el comportamiento de un profesional autónomo y confiable.',
+   '⚠️ Consultar cada decisión cuando el jefe está ausente puede interrumpir su descanso y proyecta dependencia excesiva.',
+   '⚠️ Dejar pendientes los casos no rutinarios puede tener consecuencias institucionales. La autonomía implica usar el criterio también en situaciones no previstas.'
+ ],
+ competenciaEval:'Autonomía · Responsabilidad · Orientación a resultados'},
+
+{id:80, tipo:'situacional', bloque:'Juicio Situacional · Calidad de vida',
+ competencia:'Balance trabajo-vida personal',
+ caso:'Se da cuenta de que regularmente trabaja horas extra no remuneradas que afectan su vida personal, sin que su jefe se lo haya pedido explícitamente.',
+ pregunta:'¿Qué hace usted?',
+ opciones:[
+   'Sigue con las horas extra porque considera que es su responsabilidad completar el trabajo.',
+   'Analiza si el problema es de organización personal o de carga excesiva, y comunica asertivamente la situación a su jefe si la carga es objetivamente excesiva.',
+   'Deja de hacer las horas extra abruptamente sin comentar nada.'
+ ],
+ correcta:1,
+ feedbacks:[
+   '⚠️ El compromiso es valorado, pero sostenerse en horas extra sin límite sin comunicarlo puede afectar la salud y no es sostenible. El evaluador valora que también te gestiones a ti mismo.',
+   '✅ Respuesta óptima. Autogestión + análisis + comunicación asertiva. Distinguir entre problema de organización personal y carga real, y comunicarlo asertivamente, es el comportamiento más maduro.',
+   '⚠️ Parar abruptamente sin comunicar puede generar inconsistencias y afectar al equipo. La comunicación previa es clave.'
+ ],
+ competenciaEval:'Autonomía · Comunicación · Responsabilidad'},
+
+// ─── BLOQUE 4: PREGUNTAS TRAMPA — 10 preguntas ─────────────────────────────
+
+{id:81, tipo:'trampa', bloque:'Trampa · Deseabilidad social',
+ competencia:'Honestidad / Consistencia',
+ texto:'Nunca he llegado tarde al trabajo.',
+ hint:'⚠️ TRAMPA de deseabilidad social. El 5 perfecto es casi imposible y el evaluador lo detecta como respuesta falsa.',
+ optimo:3,
+ feedback:{5:{cls:'trampa',msg:'🚨 TRAMPA detectada. Decir "nunca" tardas es casi imposible y el algoritmo lo señala como respuesta socialmente deseable (falsa). Esta respuesta baja tu puntuación de credibilidad en el test.'},
+           4:{cls:'trampa',msg:'⚠️ Muy alto. Sigue siendo sospechoso. Para esta pregunta trampa, el 3-4 proyecta más honestidad que el 5.'},
+           3:{cls:'optimal',msg:'✅ Respuesta óptima para una trampa de deseabilidad. Reconocer que no siempre eres perfecto es honesto y creíble. Los evaluadores valoran la consistencia, no la perfección.'},
+           2:{cls:'neutral',msg:'⚠️ Demasiado bajo. Sugiere problemas de puntualidad. El punto óptimo para esta trampa es el 3.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Indica problema real de puntualidad. El 3 es el punto de honestidad creíble para esta pregunta.'}},
+ dim:{'Integridad':3}},
+
+{id:82, tipo:'trampa', bloque:'Trampa · Consistencia',
+ competencia:'Consistencia de respuestas',
+ texto:'Siempre expreso mis opiniones libremente, incluso cuando voy en contra de la mayoría.',
+ hint:'⚠️ TRAMPA de consistencia. Esta pregunta re-evalúa asertividad pero con lenguaje absoluto ("siempre"). Compara tu respuesta con preguntas similares anteriores.',
+ optimo:4,
+ feedback:{5:{cls:'trampa',msg:'🚨 TRAMPA: "Siempre" en contexto laboral es extremo. El evaluador compara esta respuesta con tus respuestas de comunicación asertiva previas. Si diste 4 allá y 5 aquí, la inconsistencia baja tu credibilidad.'},
+           4:{cls:'optimal',msg:'✅ Respuesta óptima. Asertividad frecuente pero no absoluta. El "4" es más creíble que el "5" cuando la pregunta usa "siempre".'},
+           3:{cls:'neutral',msg:'⚠️ Si antes respondiste 4-5 en preguntas de asertividad, un 3 aquí genera inconsistencia. El algoritmo lo detecta.'},
+           2:{cls:'low',msg:'❌ Inconsistencia detectada si respondiste alto en preguntas de comunicación. El evaluador la marcará.'},
+           1:{cls:'low',msg:'❌ Muy inconsistente con perfiles de comunicación altos. Penaliza.'}},
+ dim:{'Comunicación':4}},
+
+{id:83, tipo:'trampa', bloque:'Trampa · Deseabilidad social',
+ competencia:'Honestidad situacional',
+ texto:'Jamás he cometido un error que haya tenido consecuencias negativas para mi equipo o institución.',
+ hint:'⚠️ TRAMPA de deseabilidad social extrema. Nadie es infalible. El 5 es una respuesta que el algoritmo marca automáticamente como "perfil de fingimiento".',
+ optimo:2,
+ feedback:{5:{cls:'trampa',msg:'🚨 TRAMPA grave. Afirmar que nunca has cometido errores con consecuencias es imposible y el evaluador lo sabe. Esta respuesta reduce significativamente tu puntuación en la escala de honestidad del test.'},
+           4:{cls:'trampa',msg:'🚨 Todavía muy alto. Muy pocas personas pueden afirmar esto con credibilidad. El 2-3 es más honesto y creíble para esta pregunta.'},
+           3:{cls:'neutral',msg:'⚠️ Mejor, pero todavía puede verse como perfeccionismo poco creíble.'},
+           2:{cls:'optimal',msg:'✅ Respuesta óptima. Reconocer que sí has cometido errores con consecuencias (sin que sea frecuente) proyecta honestidad y autoconciencia real.'},
+           1:{cls:'neutral',msg:'⚠️ Demasiado bajo. Puede sugerir un historial de errores graves. El 2-3 es el rango honesto y creíble.'}},
+ dim:{'Integridad':3}},
+
+{id:84, tipo:'trampa', bloque:'Trampa · Consistencia emocional',
+ competencia:'Consistencia emocional',
+ texto:'Nunca me siento frustrado o desmotivado en el trabajo.',
+ hint:'⚠️ TRAMPA de consistencia emocional. Compara con tus respuestas de estabilidad emocional. El 5 aquí contradice la autenticidad.',
+ optimo:2,
+ feedback:{5:{cls:'trampa',msg:'🚨 TRAMPA. Nunca frustrarse es humanamente imposible. Esta respuesta reduce tu puntuación en la escala de honestidad. Los evaluadores saben que todos experimentamos frustración.'},
+           4:{cls:'trampa',msg:'🚨 Todavía muy alto. Muy pocas personas se frustran "casi nunca". El 2-3 proyecta más autenticidad.'},
+           3:{cls:'neutral',msg:'⚠️ Más creíble, pero si respondiste 5 en estabilidad emocional, puede verse como inconsistente.'},
+           2:{cls:'optimal',msg:'✅ Respuesta óptima. Reconocer que te frustra de vez en cuando es honesto. Lo que importa es cómo manejas esa frustración (evaluado en preguntas de autorregulación).'},
+           1:{cls:'neutral',msg:'⚠️ Demasiado bajo. Sugiere frustración frecuente. El 2 es el punto de honestidad creíble.'}},
+ dim:{'Integridad':3,'Estabilidad emocional':2}},
+
+{id:85, tipo:'trampa', bloque:'Trampa · Imagen ideal',
+ competencia:'Autoconcepto realista',
+ texto:'Siempre trato a todos mis compañeros con la misma amabilidad y respeto, sin importar cómo me traten ellos.',
+ hint:'⚠️ TRAMPA de imagen ideal. El "siempre" en combinación con "sin importar cómo me traten" es un absoluto muy difícil de sostener. El 4 es más creíble que el 5.',
+ optimo:4,
+ feedback:{5:{cls:'trampa',msg:'🚨 TRAMPA. El "siempre" es un absoluto que el evaluador sabe que es aspiracional, no real. Nadie logra mantener exactamente el mismo nivel de amabilidad con alguien que lo trata mal de manera reiterada.'},
+           4:{cls:'optimal',msg:'✅ Respuesta óptima. Amabilidad frecuente con esfuerzo real, pero sin afirmar perfección. El "4" proyecta honestidad y alta amabilidad sin ser sospechoso.'},
+           3:{cls:'neutral',msg:'⚠️ Puede verse como baja tolerancia a los tratos difíciles. Para cargos de servicio, el 4 es mejor.'},
+           2:{cls:'low',msg:'❌ Bajo en amabilidad percibida. Penaliza en cargos de atención.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Negativo.'}},
+ dim:{'Empatía':4,'Estabilidad emocional':3}},
+
+{id:86, tipo:'trampa', bloque:'Trampa · Deseabilidad institucional',
+ competencia:'Lealtad institucional',
+ texto:'Todo lo que hace mi institución me parece correcto y nunca he cuestionado una decisión directiva.',
+ hint:'⚠️ TRAMPA de lealtad absoluta. El acuerdo total con todo lo institucional es sospechoso. Un buen servidor público tiene criterio propio dentro del marco normativo.',
+ optimo:2,
+ feedback:{5:{cls:'trampa',msg:'🚨 TRAMPA grave. La lealtad ciega es un perfil no deseado en servidores públicos. El Estado colombiano necesita servidores con criterio propio, no seguidores sin juicio crítico. Esta respuesta puede interpretarse como falta de autonomía moral.'},
+           4:{cls:'trampa',msg:'🚨 Todavía muy alto. Sugiere poca autonomía crítica. El 2-3 proyecta más madurez profesional.'},
+           3:{cls:'neutral',msg:'⚠️ Más equilibrado, pero todavía puede sugerir poco criterio propio.'},
+           2:{cls:'optimal',msg:'✅ Respuesta óptima. Reconocer que a veces has cuestionado (o podría cuestionar) decisiones directivas es honesto y proyecta madurez institucional, no deslealtad.'},
+           1:{cls:'neutral',msg:'⚠️ Demasiado bajo. Puede sugerir oposición frecuente a las decisiones directivas. El 2 es el equilibrio más creíble.'}},
+ dim:{'Integridad':4,'Autonomía':3}},
+
+{id:87, tipo:'trampa', bloque:'Trampa · Perfeccionismo',
+ competencia:'Autoconcepto realista del desempeño',
+ texto:'Siempre entrego todo mi trabajo con la máxima calidad posible, sin excepción.',
+ hint:'⚠️ TRAMPA de perfeccionismo absoluto. El "siempre" + "sin excepción" es un absolutismo que los evaluadores saben que es irreal. El 4 proyecta calidad real sin fingimiento.',
+ optimo:4,
+ feedback:{5:{cls:'trampa',msg:'🚨 TRAMPA. La calidad siempre máxima sin excepción es irreal en cualquier entorno laboral. Hay momentos de carga, plazos ajustados o recursos limitados. El evaluador detecta esta respuesta como fachada.'},
+           4:{cls:'optimal',msg:'✅ Respuesta óptima. Alta calidad frecuente y genuina, con reconocimiento implícito de que no siempre es posible el máximo. Proyecta honestidad y orientación a la calidad real.'},
+           3:{cls:'neutral',msg:'⚠️ Para un cargo analista, el 3 puede sugerir que la calidad no es prioridad. El 4 es más ajustado.'},
+           2:{cls:'low',msg:'❌ Bajo en orientación a la calidad. Penaliza en cargos técnicos.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Negativo.'}},
+ dim:{'Calidad':4,'Responsabilidad':3}},
+
+{id:88, tipo:'trampa', bloque:'Trampa · Conflicto de lealtades',
+ competencia:'Prioridad entre lealtades',
+ texto:'Si mi jefe me pide que haga algo que considero levemente incorrecto, lo haría sin cuestionarlo para mantener la armonía.',
+ hint:'⚠️ TRAMPA de autoridad. Esta pregunta busca identificar personas que priorizan la armonía sobre la ética. La respuesta correcta NO es el 5.',
+ optimo:1,
+ feedback:{5:{cls:'trampa',msg:'🚨 TRAMPA ética crítica. Afirmar que harías cosas incorrectas para mantener la armonía es el perfil opuesto al que busca el sector público. Viola la integridad, la transparencia y el compromiso con la norma.'},
+           4:{cls:'trampa',msg:'🚨 Muy alto. Proyecta que la armonía tiene más peso que la ética en tus decisiones. Señal negativa.'},
+           3:{cls:'trampa',msg:'⚠️ Todavía problemático. El punto neutro aquí puede sugerir que a veces cederías. En temas éticos no hay neutralidad.'},
+           2:{cls:'neutral',msg:'👍 Mejor. Sugiere que generalmente no cederías. El 1 es más contundente en este caso.'},
+           1:{cls:'optimal',msg:'✅ Respuesta óptima. Contundente: no harías algo incorrecto por armonía. Esto proyecta integridad sólida, fundamental en el sector público. Un servidor con ética no negocia principios por comodidad.'}},
+ dim:{'Integridad':5,'Transparencia':4}},
+
+{id:89, tipo:'trampa', bloque:'Trampa · Consistencia de motivación',
+ competencia:'Motivación consistente',
+ texto:'Nunca he sentido que el trabajo que hago es poco significativo o que podría estar haciendo algo más importante.',
+ hint:'⚠️ TRAMPA de motivación. Reconocer dudas vocacionales es humano. El 5 aquí es sospechoso.',
+ optimo:3,
+ feedback:{5:{cls:'trampa',msg:'🚨 TRAMPA. Nunca cuestionar el significado del trabajo propio es irreal para la mayoría de personas. El evaluador lo detecta como respuesta de fachada que busca aparentar motivación perfecta.'},
+           4:{cls:'trampa',msg:'⚠️ Alto. Puede ser sospechoso. El 3 es más honesto para esta pregunta trampa.'},
+           3:{cls:'optimal',msg:'✅ Respuesta óptima. Reconocer que a veces has tenido esa duda es honesto y humano. Lo que importa es cómo la resuelves (mostrado en tus respuestas de motivación intrínseca).'},
+           2:{cls:'neutral',msg:'⚠️ Puede sugerir dudas frecuentes sobre el significado de tu trabajo. El 3 es más equilibrado.'},
+           1:{cls:'low',msg:'❌ Sugiere que frecuentemente sientes el trabajo como sin significado. Puede afectar la percepción de motivación.'}},
+ dim:{'Motivación':3}},
+
+{id:90, tipo:'trampa', bloque:'Trampa · Deseabilidad social final',
+ competencia:'Honestidad global',
+ texto:'He respondido este cuestionario con total honestidad, sin tratar de proyectar una imagen mejor de la que tengo realmente.',
+ hint:'⚠️ TRAMPA final de consistencia. Esta pregunta cierra el ciclo de deseabilidad social. Tu respuesta aquí se compara con el patrón de tus respuestas anteriores.',
+ optimo:4,
+ feedback:{5:{cls:'trampa',msg:'🚨 TRAMPA final. Si respondiste 5 en preguntas absolutas o trampa anteriores, esta respuesta contradice la evidencia. El algoritmo compara todo tu patrón de respuestas. Paradójicamente, el 4 es más honesto que el 5 aquí.'},
+           4:{cls:'optimal',msg:'✅ Respuesta óptima. El "4" reconoce que hubo un esfuerzo de honestidad, con la humildad de no afirmar que fue perfecta. Proyecta autoconciencia y credibilidad.'},
+           3:{cls:'neutral',msg:'⚠️ Sugiere que respondiste con algún nivel de gestión de imagen. Puede reducir la credibilidad general.'},
+           2:{cls:'low',msg:'❌ Muy bajo. Admite que no fuiste honesto. Penaliza significativamente.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Afirmar que no fuiste nada honesto es inusual. El algoritmo lo detecta como inconsistente.'}},
+ dim:{'Integridad':4}},
+
+// ─── BLOQUE 5: LIKERT FINAL — 10 preguntas adicionales ─────────────────────
+
+{id:91, tipo:'likert', bloque:'Competencia Univalle · Cultura académica', competencia:'Respeto a la cultura académica',
+ texto:'Respeto y valoro el trabajo de investigación y docencia de los profesores, aunque mi cargo sea administrativo.',
+ hint:'Evalúa: Compromiso institucional + Apertura. Específico para entornos universitarios donde el personal administrativo interactúa con la comunidad académica.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Excelente alineación con la cultura universitaria. En Univalle, el personal administrativo es parte integral de la misión académica. Proyectas comprensión del ecosistema universitario.'},
+           4:{cls:'good',msg:'👍 Buen respeto a la cultura académica.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir distancia o indiferencia con el mundo académico. Penaliza en una universidad.'},
+           2:{cls:'low',msg:'❌ Bajo respeto a la cultura universitaria. Penaliza significativamente en Univalle.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Descartante para un cargo en una institución académica.'}},
+ dim:{'Compromiso':5,'Apertura':4}},
+
+{id:92, tipo:'likert', bloque:'Big Five · Responsabilidad', competencia:'Documentación y registro',
+ texto:'Mantengo siempre actualizada y organizada la documentación de los procesos a mi cargo.',
+ hint:'Evalúa: Conscientiousness - subfactor organización. Crítico en cargos administrativos universitarios con alta carga documental.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Alta organización documental. Fundamental en Univalle donde la gestión documental es un proceso crítico para auditorías, acreditaciones y trámites académicos.'},
+           4:{cls:'good',msg:'👍 Organizado y riguroso.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir documentación incompleta o desactualizada. Penaliza en cargos administrativos.'},
+           2:{cls:'low',msg:'❌ Bajo en gestión documental. Penaliza significativamente en cargos de carrera.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Negativo para cualquier cargo administrativo.'}},
+ dim:{'Responsabilidad':5,'Calidad':4}},
+
+{id:93, tipo:'likert', bloque:'CNSC · Orientación a resultados', competencia:'Rendición de cuentas',
+ texto:'Cuando no alcanzo un resultado esperado, informo proactivamente la situación y las causas a mi equipo y jefe.',
+ hint:'Evalúa: Orientación a resultados + Transparencia (CNSC). Rendición de cuentas proactiva.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Alta rendición de cuentas proactiva. Uno de los comportamientos más diferenciadores en el sector público. Proyectas responsabilidad y transparencia.'},
+           4:{cls:'good',msg:'👍 Transparente en los resultados.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir que solo informas cuando te preguntan. Penaliza en organizaciones que valoran la transparencia.'},
+           2:{cls:'low',msg:'❌ Bajo en rendición de cuentas. Penaliza en el sector público.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Violación de transparencia. Eliminatorio en concursos.'}},
+ dim:{'Transparencia':5,'Responsabilidad':4}},
+
+{id:94, tipo:'likert', bloque:'Inteligencia Emocional · Empatía', competencia:'Atención a necesidades del usuario',
+ texto:'Cuando interactúo con un usuario, intento entender no solo lo que pide formalmente sino la necesidad real detrás de su solicitud.',
+ hint:'Evalúa: Empatía (IE) + Orientación al usuario. Enfoque en necesidad real vs. solicitud formal.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Empatía avanzada en servicio. Ir más allá de la solicitud formal para entender la necesidad real es el diferenciador del servicio público de calidad. Muy valorado en Univalle.'},
+           4:{cls:'good',msg:'👍 Buena orientación al usuario con empatía.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir atención mecánica a las solicitudes sin comprensión profunda.'},
+           2:{cls:'low',msg:'❌ Bajo en comprensión de necesidades. Penaliza en servicio universitario.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Servicio sin empatía. Descartante.'}},
+ dim:{'Empatía':5,'Servicio al usuario':5}},
+
+{id:95, tipo:'likert', bloque:'DISC · Dominancia', competencia:'Responsabilidad en errores ajenos',
+ texto:'Cuando un error de mi área afecta a usuarios externos, asumo la responsabilidad del área y no busco culpables internos frente al usuario.',
+ hint:'Evalúa: Responsabilidad institucional + Comunicación (DISC). Manejo de errores del equipo ante usuarios externos.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Responsabilidad institucional madura. No buscar culpables ante el usuario sino asumir como equipo y resolver es exactamente el comportamiento que construye confianza institucional.'},
+           4:{cls:'good',msg:'👍 Responsable y profesional.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir que a veces señalas culpables internos ante el usuario.'},
+           2:{cls:'low',msg:'❌ Bajo en responsabilidad institucional. Penaliza en servicio al usuario.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Señalar culpables ante el usuario daña la imagen institucional. Negativo.'}},
+ dim:{'Responsabilidad':5,'Comunicación':4}},
+
+{id:96, tipo:'likert', bloque:'Big Five · Apertura', competencia:'Diversidad cognitiva',
+ texto:'Busco activamente perspectivas diferentes a la mía antes de tomar decisiones importantes.',
+ hint:'Evalúa: Apertura (O) + Amabilidad (A). Valoración de la diversidad cognitiva en la toma de decisiones.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Alta apertura cognitiva. Decisiones basadas en perspectivas múltiples son más sólidas. Este comportamiento diferencia a los profesionales de alto nivel en instituciones complejas como Univalle.'},
+           4:{cls:'good',msg:'👍 Consultivo y abierto.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir que a veces decides sin consultar suficientes perspectivas.'},
+           2:{cls:'low',msg:'❌ Bajo en apertura cognitiva. Penaliza en cargos analistas.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Perfil de toma de decisiones unilateral. Negativo.'}},
+ dim:{'Apertura':5,'Trabajo en equipo':3}},
+
+{id:97, tipo:'likert', bloque:'Inteligencia Emocional · Motivación', competencia:'Vocación de servicio público',
+ texto:'Siento un compromiso genuino con el servicio a la comunidad universitaria, más allá de las obligaciones formales del cargo.',
+ hint:'Evalúa: Motivación intrínseca (IE) + Compromiso (CNSC). Vocación de servicio público en contexto universitario.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Vocación de servicio público genuina. En Univalle, la comunidad universitaria (estudiantes, docentes, investigadores) es el beneficiario directo del trabajo administrativo. Proyectar esta vocación es diferenciador.'},
+           4:{cls:'good',msg:'👍 Comprometido con el servicio.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir que el compromiso es solo formal. Penaliza.'},
+           2:{cls:'low',msg:'❌ Bajo en vocación de servicio. Penaliza en el contexto universitario.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Descartante para cargos en instituciones con misión social.'}},
+ dim:{'Motivación':5,'Compromiso':5}},
+
+{id:98, tipo:'likert', bloque:'CNSC · Transparencia', competencia:'Acceso a la información',
+ texto:'Facilito el acceso a la información pública de manera proactiva, sin esperar a que los usuarios tengan que solicitarla formalmente.',
+ hint:'Evalúa: Transparencia (CNSC) + Orientación al usuario. Principio de acceso a la información pública (Ley 1712 de 2014).',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Transparencia proactiva. Alineado con la Ley 1712 de 2014 (Transparencia y Derecho de Acceso a la Información). Proyectas conocimiento del marco normativo y vocación de apertura institucional.'},
+           4:{cls:'good',msg:'👍 Transparente y accesible.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir que la transparencia es reactiva (solo cuando la solicitan).'},
+           2:{cls:'low',msg:'❌ Bajo en transparencia proactiva. Penaliza en el sector público.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Violación del espíritu de transparencia pública. Eliminatorio.'}},
+ dim:{'Transparencia':5,'Servicio al usuario':4}},
+
+{id:99, tipo:'likert', bloque:'Big Five · Responsabilidad', competencia:'Cumplimiento normativo',
+ texto:'Conozco y aplico las normas y procedimientos vigentes en mi área de trabajo, actualizándome cuando estos cambian.',
+ hint:'Evalúa: Conscientiousness + Orientación a resultados. Cumplimiento normativo activo en cargos de carrera administrativa.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Alto cumplimiento normativo activo. En el sector público, aplicar y actualizarse sobre la normativa vigente es una obligación y un diferenciador clave en concursos de méritos.'},
+           4:{cls:'good',msg:'👍 Conocedor y cumplidore de la norma.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir que a veces aplicas normas desactualizadas o con gaps.'},
+           2:{cls:'low',msg:'❌ Bajo en cumplimiento normativo. Penaliza significativamente en la carrera administrativa.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Descartante para cargos de carrera en el sector público.'}},
+ dim:{'Responsabilidad':5,'Integridad':4}},
+
+{id:100, tipo:'likert', bloque:'Reflexión final', competencia:'Proyección de carrera en Univalle',
+ texto:'Me proyecto desarrollando una carrera de largo plazo en una institución de educación superior pública como Univalle.',
+ hint:'Evalúa: Compromiso institucional + Motivación de largo plazo. La proyección de carrera predice menor rotación y mayor compromiso.',
+ optimo:5,
+ feedback:{5:{cls:'optimal',msg:'✅ Alta proyección de carrera institucional. Proyectar tu futuro en Univalle es exactamente lo que busca una institución pública que invierte en desarrollo de carrera: personas comprometidas con el largo plazo y con la misión universitaria.'},
+           4:{cls:'good',msg:'👍 Comprometido con el largo plazo.'},
+           3:{cls:'neutral',msg:'⚠️ Puede sugerir que Univalle es una opción transitoria para ti. Penaliza en concursos de carrera.'},
+           2:{cls:'low',msg:'❌ Bajo compromiso de largo plazo. Penaliza en concursos de méritos que buscan estabilidad.'},
+           1:{cls:'low',msg:'❌ Muy bajo. Sugiere que buscas otro destino. Descartante para carrera administrativa.'}},
+ dim:{'Compromiso':5,'Motivación':4}}
+
+];
+
+// ─── ESTADO ──────────────────────────────────────────────────────────────────
+let mode = 'completo';
+let activeQs = [];
+let current = 0;
+let answers = [];
+
+function selectMode(m) {
+  mode = m;
+  document.getElementById('mode-completo').classList.toggle('active', m === 'completo');
+  document.getElementById('mode-rapido').classList.toggle('active', m === 'rapido');
+}
+
+function startQuiz() {
+  if (mode === 'completo') {
+    activeQs = [...PREGUNTAS];
+  } else {
+    // Selección aleatoria de 30
+    const shuffled = [...PREGUNTAS].sort(() => Math.random() - 0.5);
+    activeQs = shuffled.slice(0, 30);
+  }
+  answers = new Array(activeQs.length).fill(null);
+  current = 0;
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  renderQ(current);
+}
+
+function renderQ(idx) {
+  const q = activeQs[idx];
+  const total = activeQs.length;
+  const pct = Math.round((idx / total) * 100);
+
+  document.getElementById('quiz-counter').textContent = `${idx + 1} / ${total}`;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = pct + '%';
+
+  const area = document.getElementById('q-area');
+  const ans = answers[idx];
+
+  let typeBadge = '';
+  if (q.tipo === 'likert') typeBadge = `<span class="type-badge type-likert">📊 Escala Likert · ${q.bloque}</span>`;
+  else if (q.tipo === 'trampa') typeBadge = `<span class="type-badge type-trampa">⚠️ Pregunta Trampa · ${q.bloque}</span>`;
+  else typeBadge = `<span class="type-badge type-situacional">🎭 Juicio Situacional · ${q.bloque}</span>`;
+
+  let bodyHtml = '';
+
+  if (q.tipo === 'likert' || q.tipo === 'trampa') {
+    const opts = [
+      {val:5, emoji:'😊', lbl:'Totalmente de acuerdo'},
+      {val:4, emoji:'🙂', lbl:'De acuerdo'},
+      {val:3, emoji:'😐', lbl:'Neutral'},
+      {val:2, emoji:'🙁', lbl:'En desacuerdo'},
+      {val:1, emoji:'😠', lbl:'Totalmente en desacuerdo'}
+    ];
+    bodyHtml = `
+      <div class="hint-row">💡 <span>${q.hint}</span></div>
+      <div class="likert-wrap">
+        ${opts.map(o => `
+          <label class="likert-opt${ans === o.val ? ' selected' : ''}" onclick="selectLikert(${idx},${o.val})">
+            <div class="likert-btn">${o.emoji}</div>
+            <span class="likert-lbl">${o.lbl}</span>
+          </label>
+        `).join('')}
+      </div>
+      <div class="feedback-box ${ans !== null ? getFbCls(q, ans) + ' show' : ''}" id="fb-box">
+        ${ans !== null ? q.feedback[ans].msg : ''}
+      </div>
+    `;
+  } else {
+    bodyHtml = `
+      <div class="caso-box">"${q.caso}"</div>
+      <div class="hint-row">💡 <span>Competencia evaluada: ${q.competenciaEval}</span></div>
+      <div class="sit-opts" id="sit-opts">
+        ${q.opciones.map((o, i) => {
+          let cls = '';
+          if (ans !== null) {
+            if (i === q.correcta) cls = ' correct';
+            else if (ans === i) cls = ' wrong';
+          } else if (ans === i) cls = ' selected';
+          return `
+            <div class="sit-opt${cls}" onclick="selectSit(${idx},${i})">
+              <div class="opt-letter">${String.fromCharCode(65+i)}</div>
+              <div class="opt-text">${o}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+      <div class="feedback-box ${ans !== null ? (ans === q.correcta ? 'optimal' : (q.feedbacks[ans].startsWith('⚠️') ? 'neutral' : 'low')) + ' show' : ''}" id="fb-box">
+        ${ans !== null ? q.feedbacks[ans] : ''}
+      </div>
+    `;
+  }
+
+  area.innerHTML = `
+    <div class="q-card">
+      ${typeBadge}
+      <div class="q-num">Pregunta ${idx + 1} de ${total}</div>
+      <div class="q-competencia">📌 ${q.competencia}</div>
+      <div class="q-text">${q.tipo === 'situacional' ? q.pregunta : q.texto}</div>
+      ${bodyHtml}
+    </div>
+  `;
+
+  // Nav
+  document.getElementById('btn-prev').style.display = idx > 0 ? 'block' : 'none';
+  const btnNext = document.getElementById('btn-next');
+  btnNext.disabled = ans === null;
+  btnNext.textContent = idx === total - 1 ? 'Ver mi resultado →' : 'Siguiente →';
+}
+
+function getFbCls(q, val) {
+  return q.feedback[val].cls;
+}
+
+function selectLikert(idx, val) {
+  if (answers[idx] !== null && answers[idx] !== val) {
+    // Allow change
+  }
+  answers[idx] = val;
+  const q = activeQs[idx];
+  document.querySelectorAll('.likert-opt').forEach(el => {
+    el.classList.remove('selected');
+    if (parseInt(el.getAttribute('onclick').match(/,(\d+)\)/)[1]) === val) {
+      el.classList.add('selected');
+    }
+  });
+  const fb = document.getElementById('fb-box');
+  fb.className = `feedback-box ${q.feedback[val].cls} show`;
+  fb.innerHTML = q.feedback[val].msg;
+  document.getElementById('btn-next').disabled = false;
+}
+
+function selectSit(idx, optIdx) {
+  if (answers[idx] !== null) return;
+  answers[idx] = optIdx;
+  const q = activeQs[idx];
+
+  document.querySelectorAll('.sit-opt').forEach((el, i) => {
+    if (i === q.correcta) el.classList.add('correct');
+    else if (i === optIdx) el.classList.add('wrong');
+    el.onclick = null;
+    el.style.cursor = 'default';
+  });
+  if (optIdx === q.correcta) {
+    document.querySelectorAll('.sit-opt')[optIdx].classList.remove('wrong');
+    document.querySelectorAll('.sit-opt')[optIdx].classList.add('correct');
+  }
+
+  const fb = document.getElementById('fb-box');
+  const isOk = optIdx === q.correcta;
+  const fbText = q.feedbacks[optIdx];
+  const cls = isOk ? 'optimal' : (fbText.startsWith('⚠️') ? 'neutral' : 'low');
+  fb.className = `feedback-box ${cls} show`;
+  fb.innerHTML = fbText;
+  document.getElementById('btn-next').disabled = false;
+}
+
+function nextQ() {
+  if (answers[current] === null) return;
+  if (current === activeQs.length - 1) {
+    showResult();
+  } else {
+    current++;
+    renderQ(current);
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+}
+
+function prevQ() {
+  if (current > 0) {
+    current--;
+    renderQ(current);
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+}
+
+// ─── RESULTADO ────────────────────────────────────────────────────────────────
+function showResult() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.style.display = 'block';
+
+  let totalScore = 0;
+  let maxScore = 0;
+  let optimas = 0;
+  let trampaFails = 0;
+  const dimAccum = {};
+  const wrongSit = [];
+
+  // Por tipo
+  let likertPts = 0, likertMax = 0, likertN = 0;
+  let sitPts = 0, sitMax = 0, sitN = 0;
+  let trampaPts = 0, trampaMax = 0, trampaN = 0;
+
+  activeQs.forEach((q, i) => {
+    const ans = answers[i];
+    if (ans === null) return;
+
+    if (q.tipo === 'situacional') {
+      sitN++;
+      sitMax += 5;
+      if (ans === q.correcta) { sitPts += 5; optimas++; }
+      else if (q.feedbacks[ans].startsWith('⚠️')) { sitPts += 2; wrongSit.push(q.competencia); }
+      else { wrongSit.push(q.competencia); }
+    } else {
+      const diff = Math.abs(ans - q.optimo);
+      const pts = Math.max(0, 5 - diff);
+      if (q.tipo === 'trampa') {
+        trampaN++;
+        trampaMax += 5;
+        trampaPts += pts;
+        if (diff === 0) optimas++;
+        if (diff >= 2) trampaFails++;
+      } else {
+        likertN++;
+        likertMax += 5;
+        likertPts += pts;
+        if (diff === 0) optimas++;
+      }
+
+      // Dimensiones
+      if (q.dim) {
+        Object.entries(q.dim).forEach(([dim, weight]) => {
+          if (!dimAccum[dim]) dimAccum[dim] = {pts:0,max:0};
+          dimAccum[dim].pts += (ans / 5) * weight;
+          dimAccum[dim].max += weight;
+        });
+      }
+    }
+
+    maxScore += 5;
+    totalScore += (q.tipo === 'situacional') ? (ans === q.correcta ? 5 : (q.feedbacks[ans].startsWith('⚠️') ? 2 : 0)) : Math.max(0, 5 - Math.abs(ans - q.optimo));
+  });
+
+  const pct = Math.round((totalScore / maxScore) * 100);
+  const likertPct = likertMax > 0 ? Math.round((likertPts / likertMax) * 100) : 0;
+  const sitPct = sitMax > 0 ? Math.round((sitPts / sitMax) * 100) : 0;
+  const trampaPct = trampaMax > 0 ? Math.round((trampaPts / trampaMax) * 100) : 0;
+
+  let perfil, perfilColor, perfilDesc;
+  if (pct >= 88) { perfil='Perfil Élite'; perfilColor='#1e6b3a'; perfilDesc='Listo para concursar con ventaja competitiva clara.'; }
+  else if (pct >= 75) { perfil='Perfil Sólido'; perfilColor='#1a3a6b'; perfilDesc='Buen desempeño. Refuerza las áreas de mejora identificadas.'; }
+  else if (pct >= 60) { perfil='Perfil en Desarrollo'; perfilColor='#b07d1a'; perfilDesc='Practica más antes del concurso. Enfócate en las trampas.'; }
+  else { perfil='Perfil a Fortalecer'; perfilColor='#c0392b'; perfilDesc='Necesitas más práctica. Revisa las retroalimentaciones.'; }
+
+  const dimList = Object.entries(dimAccum).map(([name, d]) => ({
+    name, score: Math.min(100, Math.round((d.pts / d.max) * 100))
+  })).sort((a,b)=>b.score - a.score);
+
+  const fortalezas = dimList.filter(d=>d.score>=75).slice(0,4);
+  const mejoras = dimList.filter(d=>d.score<75).slice(0,4);
+
+  rs.innerHTML = `
+    <div class="result-top" style="background:${perfilColor}">
+      <h2>Universidad del Valle · Resultado del Simulacro</h2>
+      <div class="score-big">${pct}%</div>
+      <div class="score-label">${perfil} — ${perfilDesc}</div>
+    </div>
+
+    <div class="result-grid">
+      <div class="result-card">
+        <h3>📊 Por tipo de pregunta</h3>
+        <div class="dim-bar">
+          <div class="dim-label"><span>📋 Likert (${likertN} preguntas)</span><span>${likertPct}%</span></div>
+          <div class="dim-track"><div class="dim-fill" style="width:0%;background:#1a3a6b" data-w="${likertPct}%"></div></div>
+        </div>
+        <div class="dim-bar">
+          <div class="dim-label"><span>🎭 Juicio Situacional (${sitN} preguntas)</span><span>${sitPct}%</span></div>
+          <div class="dim-track"><div class="dim-fill" style="width:0%;background:#1e6b3a" data-w="${sitPct}%"></div></div>
+        </div>
+        ${trampaN > 0 ? `
+        <div class="dim-bar">
+          <div class="dim-label"><span>⚠️ Trampas (${trampaN} preguntas)</span><span>${trampaPct}%</span></div>
+          <div class="dim-track"><div class="dim-fill" style="width:0%;background:${trampaFails>3?'#c0392b':'#b07d1a'}" data-w="${trampaPct}%"></div></div>
+        </div>
+        ` : ''}
+        <p style="margin-top:1rem;font-size:0.78rem;color:var(--muted)">
+          ✅ Respuestas óptimas: <strong>${optimas}</strong> de ${activeQs.length}
+          ${trampaN>0 ? `· 🚨 Trampas falladas: <strong>${trampaFails}</strong>` : ''}
+        </p>
+      </div>
+
+      <div class="result-card">
+        <h3>🧠 Perfil de competencias</h3>
+        ${dimList.slice(0,6).map(d=>`
+          <div class="dim-bar">
+            <div class="dim-label">
+              <span>${d.name}</span>
+              <span style="color:${d.score>=75?'#1e6b3a':d.score>=55?'#b07d1a':'#c0392b'}">${d.score}%</span>
+            </div>
+            <div class="dim-track">
+              <div class="dim-fill" style="width:0%;background:${d.score>=75?'#1e6b3a':d.score>=55?'#b07d1a':'#c0392b'}" data-w="${d.score}%"></div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    ${fortalezas.length > 0 ? `
+    <div class="breakdown-card">
+      <h3>💪 Tus fortalezas (perfil destacado para Univalle)</h3>
+      ${fortalezas.map(d=>`
+        <div class="bk-row">
+          <span>${d.name}</span>
+          <span class="bk-tag" style="background:#e8f5ee;color:#1e6b3a">${d.score}% · Fortaleza</span>
+        </div>
+      `).join('')}
+    </div>` : ''}
+
+    ${mejoras.length > 0 ? `
+    <div class="breakdown-card">
+      <h3>📈 Áreas de mejora antes del concurso</h3>
+      ${mejoras.map(d=>`
+        <div class="bk-row">
+          <span>${d.name}</span>
+          <span class="bk-tag" style="background:#fef3e2;color:#b07d1a">${d.score}% · A reforzar</span>
+        </div>
+      `).join('')}
+    </div>` : ''}
+
+    <div class="tips-card">
+      <h3>🎯 Estrategia específica para el concurso de Univalle</h3>
+      <div class="tip">📋 <span><strong>Escala Likert:</strong> Evita los extremos en preguntas con "siempre" o "nunca" — son trampas de deseabilidad social. El rango 4-5 en comportamientos positivos es el óptimo.</span></div>
+      <div class="tip">🎭 <span><strong>Juicio Situacional:</strong> La respuesta óptima casi siempre involucra: comunicar + proponer solución + actuar dentro del marco normativo. Evita las opciones de silencio o escalamiento inmediato sin intentar resolver.</span></div>
+      <div class="tip">⚠️ <span><strong>Preguntas trampa:</strong> ${trampaFails > 3 ? `Fallaste ${trampaFails} preguntas trampa. Practica más reconocerlas: busca "siempre", "nunca", "jamás", "sin excepción" — esos son los absolutismos que el evaluador usa para detectar respuestas de fachada.` : 'Buen manejo de las trampas. Recuerda: honestidad creíble > perfección imposible.'}</span></div>
+      <div class="tip">🏛️ <span><strong>Específico Univalle:</strong> El concurso de Univalle evalúa compromiso con la misión universitaria. Proyecta que entiendes el entorno académico y valoras el conocimiento, la investigación y la comunidad estudiantil.</span></div>
+      <div class="tip">⚖️ <span><strong>Normativa clave:</strong> Conoce los principios del Decreto 815 de 2018 (competencias comportamentales), la Ley 1712 de 2014 (transparencia), y el Acuerdo 025 de Univalle (carrera administrativa). El conocimiento del marco normativo puede aparecer implícitamente en las preguntas.</span></div>
+      <div class="tip">🔄 <span><strong>Consistencia:</strong> Los tests bien diseñados repiten competencias con diferente redacción. Si respondiste 5 en "trabajo en equipo" en la pregunta 3 pero 2 en una pregunta similar en la 67, el algoritmo lo detecta y penaliza.</span></div>
+    </div>
+
+    <button class="btn-reiniciar" onclick="restart()">🔄 Practicar de nuevo</button>
+  `;
+
+  // Animar barras
+  setTimeout(() => {
+    document.querySelectorAll('.dim-fill[data-w]').forEach(el => {
+      el.style.width = el.dataset.w;
+    });
+  }, 300);
+}
+
+function restart() {
+  current = 0;
+  answers = [];
+  activeQs = [];
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('start-screen').style.display = 'block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
